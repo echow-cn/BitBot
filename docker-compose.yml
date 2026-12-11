@@ -1,45 +1,18 @@
-# BitBot —— 微信 AI 机器人 + PC 自动化 一体化部署
+# 电商运营自动化（Payhip 数字商品）—— 部署编排
 #
-# 一个 compose 项目管全部本项目容器：
-#   panel       微信实例管理面板（Web 端，动态创建/托管微信实例）
-#   pc-channel  PC 通道（SSH 隧道，把 Windows 上的 Chrome CDP 9222 映射到 NAS 19222）
+# 本项目只包含电商运营与交付链路的服务：
+#   ledger      项目台账大屏（商品/订单/营收/事件看板，纯标准库 Python）
+#   pc-channel  PC 通道（SSH 隧道，把 Windows 上 Chrome CDP 9222 映射到 NAS 19222）
 #
-# 说明：微信客户端实例（woc-wx-*）由 panel 通过 docker.sock 动态创建与托管，
-#      不写死在本文件里，避免与 panel 争抢同名容器。实例的机器人代码通过
-#      deploy/install.sh 注入（不重建容器、不掉登录态）。
+# 微信机器人相关容器不在本文件内，属另一个项目（WeChatWxBot）。
 #
 # 用法：
 #   cp .env.example .env && vi .env
-#   docker compose up -d
-#   docker compose ps
+#   docker compose up -d --build ledger
+#   docker compose up -d pc-channel
 
 services:
-  panel:
-    image: ${PANEL_IMAGE:-ghcr.nju.edu.cn/gloridust/woc-panel:latest}
-    container_name: woc-panel
-    restart: unless-stopped
-    ports:
-      - "${PANEL_PORT:-36080}:8080"
-    environment:
-      TZ: Asia/Shanghai
-      PUID: 1000
-      PGID: 1000
-      PANEL_ADMIN_USER: ${PANEL_ADMIN_USER:-admin}
-      PANEL_ADMIN_PASSWORD: ${PANEL_ADMIN_PASSWORD:-change-me}
-      PANEL_ALLOWED_HOSTS: ${PANEL_ALLOWED_HOSTS:-*}
-      WOC_WECHAT_IMAGE: ${WOC_WECHAT_IMAGE:-ghcr.nju.edu.cn/gloridust/wechat-on-cloud:latest}
-      WOC_INSTANCE_MEM_SOFT_MB: ${WOC_INSTANCE_MEM_SOFT_MB:-1500}
-      WOC_INSTANCE_MEM_HARD_MB: ${WOC_INSTANCE_MEM_HARD_MB:-2500}
-      WOC_WATCHDOG_INTERVAL_SEC: ${WOC_WATCHDOG_INTERVAL_SEC:-300}
-    volumes:
-      - /vol2/@appdata/wechat-on-cloud:/data
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /dev:/host-dev
-    networks:
-      - woc_default
-
-  # 项目台账大屏：Payhip 商品/订单/营收/事件看板（纯标准库 Python，零依赖）。
-  # 源码在 services/ledger，数据在 var/ledger（原 /vol2/1000/DockerDir/project-ledger/data 已迁入）。
+  # 项目台账大屏：源码 services/ledger，数据 var/ledger。
   ledger:
     build: ./services/ledger
     image: bitbot-ledger:1.0
@@ -52,21 +25,21 @@ services:
       DB_PATH: /data/ledger.db
       PORT: "8000"
       DEMO: "0"
-      VIEW_TOKEN: ${LEDGER_VIEW_TOKEN:-yy930814}
-      ADMIN_TOKEN: ${LEDGER_ADMIN_TOKEN:-ledger-admin-2026}
+      VIEW_TOKEN: ${LEDGER_VIEW_TOKEN:-change-me}
+      ADMIN_TOKEN: ${LEDGER_ADMIN_TOKEN:-change-me-admin}
       WEBHOOK_SECRET: ${LEDGER_WEBHOOK_SECRET:-}
     volumes:
       - ./var/ledger:/data
 
-  # PC 通道：唯一常驻的 SSH 容器，替代早先散落的临时 qinglong 容器。
-  # 不需要远端操作 PC 时可 `docker compose stop pc-channel` 释放资源。
+  # PC 通道：按需启停的 SSH 容器，替代早先散落的临时容器。
+  # 不操作 PC 时 `docker compose stop pc-channel` 释放资源。
   pc-channel:
     image: ${PC_CHANNEL_IMAGE:-whyour/qinglong:latest}
     container_name: bitbot-pc-channel
     restart: unless-stopped
     network_mode: host
     volumes:
-      - ${PC_SSH_DIR:-/home/weiie/.ssh}:/keys:ro
+      - ${PC_SSH_DIR:?set PC_SSH_DIR in .env}:/keys:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
@@ -77,10 +50,6 @@ services:
         -o ServerAliveInterval=15 -o ServerAliveCountMax=3
         -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
         -i /tmp/ssh/id_ed25519
-        -p ${PC_SSH_PORT:-2233}
+        -p ${PC_SSH_PORT:-22}
         -L 127.0.0.1:${PC_CDP_LOCAL_PORT:-19222}:127.0.0.1:${PC_CDP_REMOTE_PORT:-9222}
-        ${PC_SSH_USER:-we}@${PC_HOST:-192.168.1.49}
-
-networks:
-  woc_default:
-    external: true
+        ${PC_SSH_USER:?set PC_SSH_USER in .env}@${PC_HOST:?set PC_HOST in .env}

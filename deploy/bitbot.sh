@@ -1,34 +1,17 @@
 #!/bin/sh
-# BitBot 统一入口
+# 电商运营自动化 统一入口
 # 用法：./deploy/bitbot.sh <命令> [参数]
-#   install [容器]      把机器人代码注入微信实例（不重建、不掉登录态）
-#   start | stop        机器人上下线（会向监听群广播）
-#   status              运行状态
-#   logs                查看守护日志
-#   panel up|down|ps    管理面板（docker compose）
-#   pc up|down          PC 通道（SSH 隧道，9222 -> 19222）
-#   pssh "<命令>"       在 PC 上执行一次性命令（容器用完即删，不留资源）
-#   recover             自愈检查（缺进程就拉起）
+#   ledger up|down|restart|ps|logs|health   项目台账大屏
+#   pc up|down                              PC 通道（SSH 隧道，PC 9222 -> NAS 19222）
+#   pssh "<命令>"                           在 PC 上执行一次性命令（容器用完即删）
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT" || exit 1
 [ -f "$ROOT/.env" ] && . "$ROOT/.env"
 
-# 自动探测微信实例容器
-detect_ct() {
-  if [ -n "${WX_CT:-}" ]; then echo "$WX_CT"; return; fi
-  docker ps --filter "name=woc-wx-" --format '{{.Names}}' | grep -v -- '-old$' | head -1
-}
-
-CT=$(detect_ct)
-LAST_BIN="${WX_LAST_BIN:-/config/wechat/opt/wechat/wechat}"
-
-run_in_ct() {
-  docker exec -u abc "$CT" sh -c "cd /config/wxbot && PYTHONPATH=/config/wxbot/src:/config/wxbot/vendor WX_MODE=local python3 -m wxbot $*"
-}
-
 pssh() {
-  ssh_dir="${PC_SSH_DIR:-/home/weiie/.ssh}"
+  ssh_dir="${PC_SSH_DIR:-$HOME/.ssh}"
+  [ -n "${PC_HOST:-}" ] && [ -n "${PC_SSH_USER:-}" ] || { echo "请先在 .env 设置 PC_HOST / PC_SSH_USER"; return 1; }
   b64=$(printf '%s' "$1" | base64 | tr -d '\n')
   docker run --rm --network host -v "$ssh_dir":/keys:ro --entrypoint /bin/sh \
     "${PC_CHANNEL_IMAGE:-whyour/qinglong:latest}" -c "
@@ -36,37 +19,22 @@ pssh() {
       CMD=\$(echo '$b64' | base64 -d)
       exec ssh -i /tmp/ssh/id_ed25519 -o BatchMode=yes -o StrictHostKeyChecking=no \
         -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 \
-        -p ${PC_SSH_PORT:-2233} ${PC_SSH_USER:-we}@${PC_HOST:-192.168.1.49} \"\$CMD\""
+        -p ${PC_SSH_PORT:-22} ${PC_SSH_USER}@${PC_HOST} \"\$CMD\""
 }
 
-cmd=${1:-status}
+cmd=${1:-ps}
 shift 2>/dev/null || true
 
 case "$cmd" in
-  install)
-    sh "$ROOT/deploy/install.sh" "${1:-$CT}"
-    ;;
-  start|stop|notify)
-    [ -n "$CT" ] || { echo "未找到微信实例容器"; exit 1; }
-    run_in_ct "$cmd $*"
-    ;;
-  status)
-    [ -n "$CT" ] || { echo "未找到微信实例容器"; exit 1; }
-    run_in_ct status
-    ;;
-  recover)
-    [ -n "$CT" ] || { echo "未找到微信实例容器"; exit 1; }
-    run_in_ct keeper
-    ;;
-  logs)
-    docker exec "$CT" sh -c 'tail -n 80 /config/wxbot/var/supervisor.log 2>/dev/null; tail -n 40 /config/wxbot/var/auto_reply.log 2>/dev/null'
-    ;;
-  panel)
-    case "${1:-up}" in
-      up) docker compose up -d panel ;;
-      down) docker compose stop panel ;;
+  ledger)
+    case "${1:-ps}" in
+      up) docker compose up -d --build ledger ;;
+      down) docker compose stop ledger ;;
+      restart) docker compose restart ledger ;;
       ps) docker compose ps ;;
-      *) echo "panel up|down|ps" ;;
+      logs) docker compose logs -f --tail=100 ledger ;;
+      health) curl -s "localhost:${LEDGER_PORT:-18088}/healthz" ;;
+      *) echo "ledger up|down|restart|ps|logs|health" ;;
     esac
     ;;
   pc)
@@ -77,10 +45,10 @@ case "$cmd" in
     esac
     ;;
   pssh)
-    [ $# -ge 1 ] || { echo "pssh \"<命令>\""; exit 1; }
+    [ $# -ge 1 ] || { echo 'pssh "<命令>"'; exit 1; }
     pssh "$*"
     ;;
   *)
-    sed -n '2,15p' "$0"
+    sed -n '2,7p' "$0"
     ;;
 esac
