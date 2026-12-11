@@ -1,0 +1,66 @@
+# BitBot —— 微信 AI 机器人 + PC 自动化 一体化部署
+#
+# 一个 compose 项目管全部本项目容器：
+#   panel       微信实例管理面板（Web 端，动态创建/托管微信实例）
+#   pc-channel  PC 通道（SSH 隧道，把 Windows 上的 Chrome CDP 9222 映射到 NAS 19222）
+#
+# 说明：微信客户端实例（woc-wx-*）由 panel 通过 docker.sock 动态创建与托管，
+#      不写死在本文件里，避免与 panel 争抢同名容器。实例的机器人代码通过
+#      deploy/install.sh 注入（不重建容器、不掉登录态）。
+#
+# 用法：
+#   cp .env.example .env && vi .env
+#   docker compose up -d
+#   docker compose ps
+
+services:
+  panel:
+    image: ${PANEL_IMAGE:-ghcr.nju.edu.cn/gloridust/woc-panel:latest}
+    container_name: woc-panel
+    restart: unless-stopped
+    ports:
+      - "${PANEL_PORT:-36080}:8080"
+    environment:
+      TZ: Asia/Shanghai
+      PUID: 1000
+      PGID: 1000
+      PANEL_ADMIN_USER: ${PANEL_ADMIN_USER:-admin}
+      PANEL_ADMIN_PASSWORD: ${PANEL_ADMIN_PASSWORD:-change-me}
+      PANEL_ALLOWED_HOSTS: ${PANEL_ALLOWED_HOSTS:-*}
+      WOC_WECHAT_IMAGE: ${WOC_WECHAT_IMAGE:-ghcr.nju.edu.cn/gloridust/wechat-on-cloud:latest}
+      WOC_INSTANCE_MEM_SOFT_MB: ${WOC_INSTANCE_MEM_SOFT_MB:-1500}
+      WOC_INSTANCE_MEM_HARD_MB: ${WOC_INSTANCE_MEM_HARD_MB:-2500}
+      WOC_WATCHDOG_INTERVAL_SEC: ${WOC_WATCHDOG_INTERVAL_SEC:-300}
+    volumes:
+      - /vol2/@appdata/wechat-on-cloud:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /dev:/host-dev
+    networks:
+      - woc_default
+
+  # PC 通道：唯一常驻的 SSH 容器，替代早先散落的临时 qinglong 容器。
+  # 不需要远端操作 PC 时可 `docker compose stop pc-channel` 释放资源。
+  pc-channel:
+    image: ${PC_CHANNEL_IMAGE:-whyour/qinglong:latest}
+    container_name: bitbot-pc-channel
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ${PC_SSH_DIR:-/home/weiie/.ssh}:/keys:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        mkdir -p /tmp/ssh && cp -a /keys/. /tmp/ssh/ && chmod 700 /tmp/ssh &&
+        chmod 600 /tmp/ssh/id_ed25519 &&
+        exec ssh -N -T
+        -o ExitOnForwardFailure=yes
+        -o ServerAliveInterval=15 -o ServerAliveCountMax=3
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+        -i /tmp/ssh/id_ed25519
+        -p ${PC_SSH_PORT:-2233}
+        -L 127.0.0.1:${PC_CDP_LOCAL_PORT:-19222}:127.0.0.1:${PC_CDP_REMOTE_PORT:-9222}
+        ${PC_SSH_USER:-we}@${PC_HOST:-192.168.1.49}
+
+networks:
+  woc_default:
+    external: true
