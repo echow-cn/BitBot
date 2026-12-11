@@ -143,3 +143,18 @@ wxbot: 修复 fast_send 群名匹配误判
 | 发送成功但没收到 | 查禁发名单与实例网络；用 `pssh` 检查微信窗口是否被弹窗遮挡 |
 | 面板打不开 | `docker compose ps`；确认 36080 未被占用 |
 | PC 连不上 | `bitbot.sh pc up`；确认 PC 的 SSH(2233) 与 Chrome CDP(9222) 已开 |
+
+## 9. PC 执行机目录（Windows）
+
+PC 侧不作为仓库主体，仅作为执行机，所有产出按项目归置在 `C:\Users\We\projects\weestore\`：
+
+| 目录 | 内容 | 是否入库 |
+|---|---|---|
+| `scripts/` | 临时 PowerShell/JS 脚本、`probe.js` 等 | 否，源码以本仓库 `scripts/` 为准 |
+| `tools/` | `eval.js`（CDP 执行）、本地工具副本 | 否，仓库 `tools/pc/` 为准 |
+| `assets/` | `legacy-root`、`previews2` 图片素材 | 否，已归档到 `assets/marketing/` |
+| `out/` | `dist/*.zip` 商品交付包、店铺预览图 | 否，已归档到 `assets/payhip/`、`assets/products/` |
+| `pk-src/` | 商品源包（封面 png、preorder/正式 zip、`products.json`、`addproduct.js`） | 否，与 `assets/products/` 重复，仅本机保留 |
+| `payhip-ui/`、`payhip-ui2/` | Chrome 用户数据目录（登录态/CDP 用） | 否，含 Cookie，严禁入库 |
+
+规则：PC 只做执行与浏览器自动化，任何需要长期保存的产出都在本仓库对应目录落一份。
