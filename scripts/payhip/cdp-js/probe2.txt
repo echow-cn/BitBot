@@ -1,0 +1,1 @@
+JSON.stringify([...document.images].filter(i=>i.getBoundingClientRect().width>100).map(i=>{const r=i.getBoundingClientRect();return {y:Math.round(r.top+scrollY),w:Math.round(r.width),h:Math.round(r.height),nw:i.naturalWidth,nh:i.naturalHeight,src:i.src.slice(-14)}}).slice(0,30))

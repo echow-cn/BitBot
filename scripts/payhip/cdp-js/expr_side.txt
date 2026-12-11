@@ -1,0 +1,12 @@
+(()=>{
+  const cands=[...document.querySelectorAll('div,li,a')].filter(e=>{
+    const t=(e.innerText||'').trim();
+    if(!t||t.length>60) return false;
+    const r=e.getBoundingClientRect();
+    return r.left>=-360 && r.left<20 && r.width>60 && r.height>10;
+  }).slice(0,40);
+  return JSON.stringify({
+    body: document.body.innerText.replace(/\n+/g,' | ').slice(0,300),
+    items: cands.map(e=>{const r=e.getBoundingClientRect();return {t:(e.innerText||'').trim().replace(/\n/g,'/').slice(0,40),cls:(e.className||'').toString().slice(0,30),x:r.left|0,y:r.top|0,w:r.width|0,h:r.height|0}})
+  });
+})()

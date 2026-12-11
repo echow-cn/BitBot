@@ -1,0 +1,6 @@
+COMMERCIAL LICENSE - n8n Automation Templates
+Copyright (c) 2026 Wee Store
+
+Granted: use these workflows inside your own business or client projects, unlimited executions.
+Not granted: reselling, redistributing, or repackaging these JSON files as a template product.
+No warranty. Test in a staging workflow before pointing production webhooks at it.

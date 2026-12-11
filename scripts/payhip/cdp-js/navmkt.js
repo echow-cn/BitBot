@@ -1,0 +1,1 @@
+(()=>({url:location.href,title:document.title,txt:document.body.innerText.replace(/\s+/g,' ').slice(0,700),hasAdd:!!([...document.querySelectorAll('a,button')].find(e=>/Add Cross-Sell/i.test(e.innerText||'')))}))()

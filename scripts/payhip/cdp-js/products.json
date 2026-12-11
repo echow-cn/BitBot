@@ -1,0 +1,47 @@
+[
+ {
+  "slug": "prompt-lib",
+  "title": "Vertical Prompt Library — 160 Commercial Prompts (E-commerce · Portrait · Architecture)",
+  "price": "9.00",
+  "cover": "C:\\Users\\We\\pk\\covers\\prompt-lib_cover.png",
+  "file": "C:\\Users\\We\\pk\\files\\prompt-lib_v1.0.zip",
+  "hidden": false,
+  "desc": "160 tested prompts for product photography, portrait lighting and architectural space. Organised by commercial use case, not as a flat list.\n\nWhat you get\n- E-commerce photography — 60 prompts (hero shot, flat lay, lifestyle, macro detail)\n- Portrait lighting — 50 prompts (Rembrandt, split, butterfly, high-key, hard sun)\n- Architectural space — 50 prompts (interior, exterior, dusk, brutalist, minimal)\n- Universal negative prompt pack\n- Notion duplicate link + PDF export\n- Bilingual usage notes (EN / 中文)\n\nWorks with Midjourney v6/v7, SDXL, Flux and any text-to-image model. Instant download after payment. Lifetime updates for the same email."
+ },
+ {
+  "slug": "comfyui-pack",
+  "title": "ComfyUI E-commerce Image Workflow Pack — 5 Ready-to-Use Workflows",
+  "price": "19.00",
+  "cover": "C:\\Users\\We\\pk\\covers\\comfyui-pack_cover.png",
+  "file": "C:\\Users\\We\\pk\\files\\comfyui-pack_preorder.zip",
+  "hidden": true,
+  "desc": "Stop rebuilding node graphs from scratch. Five production-tested ComfyUI workflows that output clean, sellable e-commerce images.\n\nWhat you get\n- 01_product_main_image.json — hero shots with controlled lighting and background separation\n- 02_scene_composite.json — place any product into a believable lifestyle scene\n- 03_white_bg_batch.json — batch cutouts for marketplace listings (Amazon / Shopify ready)\n- 04_model_swap.json — swap outfits and models while keeping product identity\n- 05_detail_page_long.json — vertical detail-page compositions, export-ready\n\nPlus: installation guide with the exact custom-node list, parameter cheat sheet, troubleshooting doc and before/after samples.\n\nRequirements: ComfyUI v0.3+, Python 3.10+, 8 GB VRAM minimum (12 GB recommended for SDXL). Instant download, single-user commercial licence."
+ },
+ {
+  "slug": "sdxl-lora",
+  "title": "SDXL Product & Mood LoRA Pack — 4 Styles, Trigger Words Included",
+  "price": "12.00",
+  "cover": "C:\\Users\\We\\pk\\covers\\sdxl-lora_cover.png",
+  "file": "C:\\Users\\We\\pk\\files\\sdxl-lora_preorder.zip",
+  "hidden": true,
+  "desc": "Four SDXL LoRAs trained on curated commercial datasets, each solving one specific look without wrecking your base model.\n\nInside\n- Product Photography v1 — studio crispness, realistic material response (trigger pdtl, weight 0.7-0.9)\n- Film Grain v1 — analogue texture, controlled highlight rolloff (flmg, 0.6-0.8)\n- Cyber Neon v1 — wet-street neon, magenta/cyan rim light (cbrn, 0.7-1.0)\n- Minimal White v1 — high-key negative space, editorial calm (mnwl, 0.6-0.85)\n\nWhat you get: 4 x .safetensors files (SDXL 1.0 compatible), trigger-word and parameter guide, training metadata, and 4 sample images per LoRA with exact settings.\n\nRequirements: SDXL 1.0 based checkpoints, 8 GB VRAM to run. Instant download, commercial licence, single user."
+ },
+ {
+  "slug": "video-assets",
+  "title": "4K Short-Video Asset Pack — B-Roll, Transitions & Caption Styles",
+  "price": "15.00",
+  "cover": "C:\\Users\\We\\pk\\covers\\video-assets_cover.png",
+  "file": "C:\\Users\\We\\pk\\files\\video-assets_preorder.zip",
+  "hidden": true,
+  "desc": "Built for creators shipping three or more videos a week: footage and transitions that look expensive but cost one coffee.\n\nInside\n- 30 x 4K b-roll clips (10-25 s each, no audio, LOG + Rec.709)\n- 20 transitions (Premiere / CapCut / DaVinci presets)\n- 10 caption style presets (SRT themes + font files)\n- Shot list with suggested hooks\n- Commercial licence: client work allowed, resale not allowed\n\nPre-order: first batch delivered within 5 business days of purchase, then instant download (~6 GB, split archive)."
+ },
+ {
+  "slug": "n8n-templates",
+  "title": "n8n Automation Templates — Social Publishing, Email Sequences & Order Bots",
+  "price": "25.00",
+  "cover": "C:\\Users\\We\\pk\\covers\\n8n-templates_cover.png",
+  "file": "C:\\Users\\We\\pk\\files\\n8n-templates_preorder.zip",
+  "hidden": true,
+  "desc": "Four workflows I actually run, exported with credentials stripped and comments added.\n\nInside\n- Social auto-publisher (X / LinkedIn / Mastodon, queue + retry)\n- 5-step email drip sequence with tag-based branching\n- Order notification bot (webhook to Telegram / Discord, dedupe built in)\n- Two-way Airtable to Notion sync with conflict rule\n- Setup doc: env vars, credential mapping, common failure modes\n- Free updates for major n8n versions\n\nRequirements: n8n 1.x self-hosted or cloud, no paid nodes required. Single user, unlimited own-instance use, resale prohibited. Pre-order: full package within 5 business days."
+ }
+]

@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const list=await (await fetch(BASE+'/json/list')).json();const t=list.find(x=>x.type==='page'&&/builder\/public/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});return r&&r.result?r.result.value:null};
+ const click=txt=>ev(`(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>{const r=x.getBoundingClientRect();return r.width>50&&r.left>0&&r.top>0&&new RegExp(${JSON.stringify(txt)},'i').test(x.innerText)});if(!b)return 'NO';b.click();return 'ok'})()`);
+ console.log('SAVE '+await click('Save Changes')); await sleep(12000);
+ console.log('PUB '+await click('Publish')); await sleep(15000);
+ console.log('ST '+await ev(`document.body.innerText.replace(/\\s+/g,' ').slice(0,120)`));
+ ws.close();process.exit(0)})();

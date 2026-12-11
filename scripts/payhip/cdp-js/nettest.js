@@ -1,0 +1,1 @@
+(async()=>{for(const u of ['https://payhip.com/WeeStore','https://payhip.com/builder/public']){const t=Date.now();try{const r=await fetch(u,{redirect:'follow'});const b=await r.text();console.log(u,r.status,b.length,Date.now()-t+'ms',(b.match(/<title>([^<]*)/)||[])[1])}catch(e){console.log(u,'ERR',e.message)}}})();

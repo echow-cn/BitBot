@@ -1,0 +1,3 @@
+cp -a /k/. /tmp/ssh/ && chmod 700 /tmp/ssh && chmod 600 /tmp/ssh/id_ed25519
+S="ssh -i /tmp/ssh/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2233 we@192.168.1.49"
+$S 'cmd /c "tasklist /fi \"imagename eq chrome.exe\" | find /c \"chrome.exe\" & netstat -ano | findstr :9222"' 2>&1 | tail -8

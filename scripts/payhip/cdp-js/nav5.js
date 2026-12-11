@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const list=await (await fetch(BASE+'/json/list')).json();const t=list.find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ await ev(`(()=>{const p=document.querySelector('.navigation-menu-panel');const b=[...p.querySelectorAll('button,a')].find(x=>/Add Link/i.test(x.innerText));if(b)b.click();return 1})()`);
+ await sleep(4000);
+ console.log('FORM '+await ev(`(()=>{const p=document.querySelector('.navigation-menu-panel');return (p.innerText||'').replace(/\\s+/g,' ').slice(0,400)})()`));
+ console.log('FIELDS '+await ev(`JSON.stringify([...document.querySelectorAll('.navigation-menu-panel input,.navigation-menu-panel select,.navigation-menu-panel textarea')].map(e=>e.tagName+'['+(e.name||e.placeholder||e.type)+']='+(e.value||'')+'@'+Math.round(e.getBoundingClientRect().left)).slice(0,20))`));
+ ws.close();process.exit(0)})();

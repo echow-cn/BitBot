@@ -1,0 +1,1 @@
+JSON.stringify([...document.querySelectorAll('*')].filter(e=>{const t=(e.innerText||'').trim().toLowerCase();if(t!=='header'&&t!=='footer'&&t!=='all products')return false;const r=e.getBoundingClientRect();return r.width>0}).map(e=>{const r=e.getBoundingClientRect();return [(e.innerText||'').trim(),r.left|0,r.top|0,r.width|0,r.height|0,e.children.length]}).slice(0,10))

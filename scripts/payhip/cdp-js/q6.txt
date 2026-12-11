@@ -1,0 +1,1 @@
+(()=>{const el=[...document.querySelectorAll('*')].find(e=>(e.innerText||'').trim()==='Navigation Links');if(!el)return 'NOEL';let n=el;for(let i=0;i<3;i++){n=n.parentElement}return (n.innerHTML||'').replace(/\s+/g,' ').slice(0,900)})()

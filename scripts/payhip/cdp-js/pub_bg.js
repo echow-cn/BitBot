@@ -1,0 +1,23 @@
+const {connect,openBuilder,sleep}=require('./lib.js');
+(async()=>{
+ const p=await connect();await openBuilder(p);await sleep(2000);
+ await p.ev(`(()=>{const s=[...document.querySelectorAll('.js-section')].find(e=>/Prompt packs/.test(e.innerText));s.click();return 1})()`);
+ await sleep(3500);
+ await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a,div,span')].filter(e=>(e.innerText||'').trim()==='Background'&&e.offsetParent!==null);b[b.length-1].click();return 1})()`);
+ await sleep(2000);
+ await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a,div,span')].filter(e=>/^Replace$/.test((e.innerText||'').trim())&&e.offsetParent!==null);b[b.length-1].click();return 1})()`);
+ await sleep(3000);
+ await p.ev(`(()=>{const imgs=[...document.querySelectorAll('.media-panel-library img')].filter(i=>/s3\\.amazonaws/.test(i.src));imgs[imgs.length-1].click();return 1})()`);
+ await sleep(2500);
+ await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a')].find(e=>/^Choose this image$/i.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);if(!b)return 0;b.click();return 1})()`);
+ await sleep(2000);
+ const ov=await p.ev(`(()=>{const ov=document.querySelector('.overlay-opacity');return document.body.innerText.slice(-400)})()`);
+ console.log(ov.replace(/\n/g,' | ').slice(0,300));
+ const back=await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a')].find(e=>(e.innerText||'').trim()==='Back'&&e.getBoundingClientRect().width>0);if(!b)return 'noback';b.click();return 'back'})()`);
+ console.log(back);await sleep(3000);
+ const pub=await p.ev(`(()=>{const b=[...document.querySelectorAll('.js-publish-button')].find(e=>{const r=e.getBoundingClientRect();return r.y<130&&r.x>0});if(!b)return 'no';b.click();return 'pub'})()`);
+ console.log(pub);await sleep(9000);
+ await p.send('Page.navigate',{url:'https://payhip.com/WeeStore?z='+Date.now()});await sleep(9000);
+ console.log(await p.ev(`(()=>{const w=[...document.querySelectorAll('.js-section-wrapper')].find(e=>/Prompt packs/.test(e.innerText));const im=w?w.querySelector('img.js-section-background-image'):null;return im?im.src.slice(0,140):'noimg'})()`));
+ process.exit(0);
+})();

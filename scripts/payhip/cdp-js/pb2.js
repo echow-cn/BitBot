@@ -1,0 +1,1 @@
+(()=>{const b=window.payhipBuilder;const k=Object.keys(b);const pick=k.filter(x=>/page|section|nav|save|publish|dirty|data|model|collection|store/i.test(x));return JSON.stringify(pick.slice(0,60).map(x=>x+':'+typeof b[x]))})()

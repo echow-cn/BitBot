@@ -1,0 +1,10 @@
+垂直提示词库 | 售价 9 USD | 交付方式：Payhip 自动下载
+
+prompts/ecommerce_photo.md     电商摄影 60 条
+prompts/portrait_lighting.md   人像布光 50 条
+prompts/architecture.md        建筑空间 50 条
+prompts/negative_pack.md       通用负面词包
+exports/提示词库.pdf           Notion 同版 PDF
+docs/使用说明.md               中英双语，附 Notion 复制链接
+
+打包：zip -r prompt-lib_v1.0.zip . -x '*.DS_Store'

@@ -11,6 +11,7 @@
 | 服务 | 容器名 | 作用 | 端口 | 是否常驻 |
 |---|---|---|---|---|
 | panel | `woc-panel` | 微信实例管理面板（创建/启动/备份实例、看日志） | 36080 → 8080 | 是 |
+| ledger | `project-ledger` | 项目台账大屏（Payhip 项目/商品/订单/营收/事件看板） | 18088 → 8000 | 是 |
 | 微信实例 | `woc-wx-<hash>` | 微信 Linux 客户端（X11 + VNC），机器人代码注入其中 | 3000/3001（内网） | 是 |
 | pc-channel | `bitbot-pc-channel` | SSH 隧道：把 Windows 的 Chrome CDP 9222 映射到 NAS 的 19222 | host 网络 | 按需 |
 
@@ -30,9 +31,15 @@
 
 ```
 BitBot/
-├── docker-compose.yml       # 统一编排：panel + pc-channel
+├── docker-compose.yml       # 统一编排：panel + ledger + pc-channel
 ├── .env.example             # 环境变量样例（复制为 .env）
 ├── src/wxbot/               # 机器人主体（纯标准库，零第三方依赖）
+├── services/ledger/         # 项目台账大屏（纯标准库 Python，含 Dockerfile）
+├── scripts/payhip/          # Payhip 上架/素材构建脚本（build_*、gen_*）与 CDP 注入 JS
+├── assets/
+│   ├── products/            # 数字商品交付包（comfyui-pack、sdxl-lora、n8n-templates、video-assets）
+│   ├── payhip/              # 商品详情 v2、上架物料 kit、交付包 zip
+│   └── marketing/           # 博客封面、Pinterest 竖图、店铺截图、traffic-kit
 ├── config/
 │   ├── config.json          # 真实配置（含 db_key，已被 .gitignore 排除）
 │   ├── config.example.json  # 配置模板
@@ -47,7 +54,10 @@ BitBot/
 │   ├── pc/                  # PC 通道工具（SSH 执行、文件推送、CDP 客户端）
 │   └── frida/               # 微信内存 hook（提取 db_key 等）
 ├── docs/                    # 功能说明、使用说明、运维手册、变更记录
-└── var/                     # 运行态数据（日志、状态文件，不进 Git）
+│   └── reports/             # 变现路线、Payhip 上架、台账部署等历史报告
+└── var/                     # 运行态数据（不进 Git）
+    ├── ledger/              # 台账 SQLite（ledger.db + 备份），由 compose 挂载到容器 /data
+    └── live_fast/           # 机器人运行时快照
 ```
 
 ## 3. 快速开始
@@ -57,6 +67,7 @@ cd /vol2/@appshare/marvis-app/data/projects/BitBot
 cp .env.example .env && vi .env          # 至少改 PANEL_ADMIN_PASSWORD
 
 docker compose up -d panel               # 起面板
+docker compose up -d --build ledger      # 起项目台账大屏（18088）
 ./deploy/install.sh                      # 注入机器人到运行中的微信实例
 ./deploy/bitbot.sh status                # 看状态
 ./deploy/bitbot.sh start                 # 上线（向监听群广播）

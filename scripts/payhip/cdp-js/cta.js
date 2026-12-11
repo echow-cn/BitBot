@@ -1,0 +1,22 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const list=await (await fetch(BASE+'/json/list')).json();const t=list.find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ const click=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});await sleep(300);await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});};
+ await click(150,238); await sleep(6000);
+ console.log('P '+(await ev('document.body.innerText.replace(/\\s+/g," ").slice(0,160)')));
+ const box=JSON.parse(await ev(`(()=>{const i=[...document.querySelectorAll('input,textarea')].find(x=>x.value==='Browse the packs');if(!i)return 'null';const r=i.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`)||'null');
+ if(!box){console.log('NOBTN');process.exit(1)}
+ await click(Math.round(box.x),Math.round(box.y)); await sleep(600);
+ await send('Input.dispatchKeyEvent',{type:'keyDown',modifiers:2,key:'a',code:'KeyA',windowsVirtualKeyCode:65});
+ await send('Input.dispatchKeyEvent',{type:'keyUp',modifiers:2,key:'a',code:'KeyA',windowsVirtualKeyCode:65});
+ await sleep(400);
+ await send('Input.insertText',{text:'Get the free pack'}); await sleep(800);
+ console.log('V '+await ev(`[...document.querySelectorAll('input')].filter(i=>i.value).map(i=>i.value).join(' / ').slice(0,200)`));
+ await ev('document.activeElement.blur()'); await sleep(800);
+ const save=await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Save Changes/i.test(x.innerText)&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top<120);if(!b)return 'NOSAVE';b.click();return 'saved'})()`);
+ console.log('SAVE '+save); await sleep(9000);
+ const pub=await ev(`(()=>{const b=document.querySelector('.js-publish-button');if(!b)return 'NOPUB';b.click();return 'pub'})()`);
+ console.log('PUB '+pub); await sleep(12000);
+ await fetch(BASE+'/json/close/'+t.id);ws.close();process.exit(0)})();

@@ -1,0 +1,2 @@
+(()=>JSON.stringify([...document.querySelectorAll('div,li,a,button,span')].filter(e=>{const r=e.getBoundingClientRect();return r.width>60&&r.height>20&&r.height<70&&r.left>=0&&r.left<340&&(e.innerText||'').trim().length<40})
+ .map(e=>{const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||'').trim().replace(/\s+/g,' ')}).slice(0,40)))()

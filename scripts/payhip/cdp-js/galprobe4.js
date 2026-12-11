@@ -1,0 +1,33 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BASE=process.env.CDPBASE||'http://127.0.0.1:9222';
+(async()=>{
+ const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/builder/public'),{method:'PUT'})).json();
+ await sleep(15000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});return r&&r.result?r.result.value:null};
+ await ev(`(()=>{const s=[...document.querySelectorAll('.js-section')].find(e=>/Inside the pack/i.test(e.innerText));s&&s.click()})()`);
+ await sleep(3500);
+ await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];const c=g.querySelector('.js-panel-collapse');if(c&&!c.className.includes('in'))g.querySelector('.js-panel-heading').click()})()`);
+ await sleep(1200);
+ await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];const b=[...g.querySelectorAll('button,a')].find(e=>(e.innerText||'').trim()==='Replace');b&&b.click()})()`);
+ await sleep(3500);
+ const doc=await send('DOM.getDocument',{depth:2});
+ const q=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'.media-panel-library input[type=file]'});
+ await send('DOM.setFileInputFiles',{files:['C:\\Users\\We\\assets\\preview_prompt_2.png'],nodeId:q.nodeId});
+ await sleep(12000);
+ const pn=await ev(`(()=>{const p=document.querySelector('.media-panel-library.active')||document.querySelector('.media-panel-library');return p?p.className:'none'})()`);
+ console.log('panel '+pn);
+ await ev(`(()=>{const p=document.querySelector('.media-panel-library.active')||document.querySelector('.media-panel-library');const s=p.querySelector('.js-panel-body, .media-panel-inner, .mCustomScrollbar')||p;s.scrollTop=s.scrollHeight;return 1})()`);
+ await sleep(4000);
+ console.log('lastitem '+await ev(`(()=>{const p=document.querySelector('.media-panel-library');const items=[...p.querySelectorAll('.media-item, .js-media-item, li')];const el=items[items.length-1];if(!el)return 'none';el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return JSON.stringify({cls:el.className.slice(0,40),x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,img:(el.querySelector('img')||{}).src})})()`));
+ const b=JSON.parse(await ev(`(()=>{const p=document.querySelector('.media-panel-library');const items=[...p.querySelectorAll('.media-item, .js-media-item, li')];const el=items[items.length-1];if(!el)return 'null';el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`)||'null');
+ if(b){await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:Math.round(b.x),y:Math.round(b.y)});await sleep(400);await send('Input.dispatchMouseEvent',{type:'mousePressed',x:Math.round(b.x),y:Math.round(b.y),button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:Math.round(b.x),y:Math.round(b.y),button:'left',clickCount:1});}
+ await sleep(2500);
+ console.log('choosevis '+await ev(`(()=>{const w=[...document.querySelectorAll('.js-choose-button-w')].find(e=>e.offsetParent!==null);const bb=w?w.querySelector('button'):null;if(!bb)return 'hidden';bb.click();return 'clicked'})()`));
+ await sleep(2500);
+ console.log('secimgs '+await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];return (g.innerText||'').replace(/\\s+/g,' ').slice(0,120)})()`));
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0);
+})();

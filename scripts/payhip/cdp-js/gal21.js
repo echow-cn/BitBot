@@ -1,0 +1,14 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';const fs=require('fs');
+(async()=>{const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/WeeStore?v=21'),{method:'PUT'})).json();await sleep(9000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+ await ev(`window.scrollTo(0,document.body.scrollHeight)`); await sleep(4000);
+ console.log('GAL '+await ev(`(()=>{const t=[...document.querySelectorAll('h2,h3')].find(x=>/Inside the pack/.test(x.innerText));if(!t)return 'NOH';let s=t.closest('section')||t.parentElement.parentElement;const imgs=[...s.querySelectorAll('img')].filter(i=>i.naturalWidth>200);return JSON.stringify(imgs.map(i=>i.clientWidth+'x'+i.clientHeight+'/'+i.naturalWidth+'x'+i.naturalHeight+'|'+getComputedStyle(i).objectFit))})()`));
+ const b=await ev(`(()=>{const t=[...document.querySelectorAll('h2,h3')].find(x=>/Inside the pack/.test(x.innerText));if(!t)return null;let s=t.closest('section')||t.parentElement.parentElement;const r=s.getBoundingClientRect();return JSON.stringify({y:Math.round(r.top+window.scrollY),h:Math.round(r.height)})})()`);
+ console.log('POS '+b);
+ const pos=JSON.parse(b||'{}');
+ await ev(`window.scrollTo(0,${Math.max(0,(pos.y||0)-120)})`); await sleep(2500);
+ const sh=await send('Page.captureScreenshot',{format:'jpeg',quality:70});fs.writeFileSync('C:/Users/We/assets/galv.jpg',Buffer.from(sh.data,'base64'));console.log('SHOT ok');
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0)})();

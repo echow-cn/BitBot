@@ -1,0 +1,15 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.id==='1212B3C884C852BB938AF8876A885C9B');
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ const clk=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});await sleep(200);await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});await sleep(1500)};
+ const x=JSON.parse(await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(z=>z.innerText.trim()==='×'&&z.getBoundingClientRect().width>0);if(!b)return 'null';const r=b.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`)||'null');
+ console.log('X '+JSON.stringify(x)); if(x)await clk(Math.round(x.x),Math.round(x.y)); await sleep(3000);
+ console.log('AFTER '+await ev(`JSON.stringify({modal:!!document.querySelector('form .js-navigation-menu-item-name-input'),items:[...document.querySelectorAll('.navigation-menu-item')].map(e=>JSON.parse(e.getAttribute('data-item-json')).name)})`));
+ const ap=JSON.parse(await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(z=>/^Apply Changes$/i.test(z.innerText.trim())&&z.getBoundingClientRect().left>5);if(!b)return 'null';const r=b.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`)||'null');
+ console.log('AP '+JSON.stringify(ap)); if(ap)await clk(Math.round(ap.x),Math.round(ap.y)); await sleep(4000);
+ console.log('SV '+await ev(`(()=>{const b=document.querySelector('.js-save-button');if(!b)return 'NO';b.click();return 'ok'})()`)); await sleep(9000);
+ console.log('PUB '+await ev(`(()=>{const b=document.querySelector('.js-publish-button');if(!b)return 'NO';b.click();return 'ok'})()`)); await sleep(12000);
+ console.log('DONE');
+ ws.close();process.exit(0)})();

@@ -1,0 +1,14 @@
+(()=>{
+  const leaf = [...document.querySelectorAll('*')].filter(e=>e.children.length===0 && (e.innerText||'').trim()==='Navigation Links');
+  if(!leaf.length) return 'NOLEAF';
+  const h = leaf[0];
+  let p = h;
+  for(let i=0;i<8;i++){
+    if(!p.parentElement) break;
+    p = p.parentElement;
+    if(p.innerText && p.innerText.length>300) break;
+  }
+  const txt = (p.innerText||'').replace(/\n+/g,' | ').slice(0,600);
+  const html = (p.innerHTML||'').replace(/\s+/g,' ');
+  return JSON.stringify({txt, htmlTail: html.slice(-1800), inputs: [...p.querySelectorAll('input,select')].map(i=>({t:i.type||i.tagName,v:(i.value||'').slice(0,40),ph:i.placeholder}))});
+})()

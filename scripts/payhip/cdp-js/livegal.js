@@ -1,0 +1,15 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const u='https://payhip.com/WeeStore?x='+Date.now();
+ const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent(u),{method:'PUT'})).json();
+ await sleep(15000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});return r&&r.result?r.result.value:null};
+ await send('Runtime.evaluate',{expression:'window.scrollTo(0,document.body.scrollHeight)'});
+ await sleep(4000);
+ console.log('CARD '+await ev(`JSON.stringify([...document.images].filter(i=>i.naturalWidth>100&&i.naturalWidth<1200).map(i=>i.naturalWidth+'x'+i.naturalHeight+':'+i.src.slice(-22)).slice(0,10))`));
+ console.log('GAL '+await ev(`JSON.stringify([...document.images].filter(i=>i.naturalWidth>=200&&/r4|gd|g[de]/.test(i.src)).map(i=>i.naturalWidth+'x'+i.naturalHeight+':'+i.src.slice(-20)).slice(0,6))`));
+ console.log('CTA '+await ev(`[...document.querySelectorAll('a')].filter(a=>/Browse the packs/i.test(a.innerText)).map(a=>a.getAttribute('href')).join('|')`));
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0)})();

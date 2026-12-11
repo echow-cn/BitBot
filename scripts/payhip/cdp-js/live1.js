@@ -1,0 +1,12 @@
+const {get}=require('./cdp.js');
+(async()=>{const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));
+ const t=l.find(x=>x.type==='page'&&x.url.includes('b-account'));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0;const pend={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&pend[d.id]){pend[d.id](d.result||d.error);delete pend[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,p={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:m,params:p}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});return r.result&&r.result.value};
+ await send('Page.navigate',{url:'https://payhip.com/WeeStore?t='+Date.now()});await new Promise(r=>setTimeout(r,9000));
+ console.log(await ev(`JSON.stringify({t:document.title,imgs:[...document.querySelectorAll('.section-wrapper img')].map(i=>(i.currentSrc||i.src).slice(-45))})`));
+ console.log(await ev(`document.body.innerText.replace(/\\s+/g,' ').slice(0,120)`));
+ ws.close();})();

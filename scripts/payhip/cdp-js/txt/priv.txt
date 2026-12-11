@@ -1,0 +1,11 @@
+Privacy Policy
+Last updated: December 2026
+Wee Store sells digital products and delivers them by email. This page explains what data we collect, why we collect it, and what you can ask us to do with it.
+1. What we collect: order details (name, email, country, product, amount), payment confirmation from PayPal, and basic store analytics such as page views and referrer.
+2. Why we process it: to deliver files and download links, to issue receipts and invoices, to answer support requests, and to meet tax and accounting obligations.
+3. Payments: payments are handled by PayPal. We never receive or store your card, bank or full PayPal account details.
+4. Email: we email order receipts and download links. If you opt in we may send occasional product updates. Every marketing email contains an unsubscribe link.
+5. Cookies: cookies keep your cart, remember language and measure traffic. You can block cookies in your browser, but checkout may stop working.
+6. Retention: invoice and order records are kept as long as tax law requires. Other data is deleted on request.
+7. Your rights: you may request access, correction, deletion or a portable copy of your data. Write to the address below and we reply within 30 days.
+8. Contact: support@echow.cn

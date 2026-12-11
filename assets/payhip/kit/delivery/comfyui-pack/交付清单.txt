@@ -1,0 +1,13 @@
+ComfyUI 电商图工作流包 | 售价 19 USD | 交付方式：Payhip 自动下载
+
+workflows/01_product_main_image.json   电商主图工作流
+workflows/02_scene_composite.json      场景合成工作流
+workflows/03_white_bg_batch.json       白底图批量处理
+workflows/04_model_swap.json           模特换装工作流（单独 $24）
+workflows/05_detail_page_long.json     详情页长图工作流（单独 $24）
+docs/安装与依赖.md                     ComfyUI 版本、必需自定义节点清单
+docs/参数说明.md                       采样器/步数/CFG/尺寸建议
+docs/常见报错.md                       OOM、节点缺失、模型路径
+samples/                               3 张效果对比图（前后）
+
+打包：zip -r comfyui-pack_v1.0.zip . -x '*.DS_Store'

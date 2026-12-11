@@ -1,0 +1,4 @@
+(async()=>{const s=ms=>new Promise(r=>setTimeout(r,ms));
+const el=[...document.querySelectorAll('*')].find(e=>(e.innerText||'').trim()==='HOME PAGE'&&e.children.length<=2&&e.getBoundingClientRect().left>=0);
+if(el){el.click();await s(5000)}
+return JSON.stringify([...document.querySelectorAll('*')].filter(e=>{const t=(e.innerText||'').trim();if(!t||t.length>26||t.includes('\n'))return false;const r=e.getBoundingClientRect();return r.left>=0&&r.left<300&&r.width>50&&r.height>=14&&r.height<=40&&e.children.length<=2}).map(e=>[(e.innerText||'').trim().slice(0,24),(e.getBoundingClientRect().top|0)]).slice(0,20))})()

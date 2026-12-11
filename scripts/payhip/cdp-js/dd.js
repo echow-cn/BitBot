@@ -1,0 +1,23 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{
+ const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/builder/public'),{method:'PUT'})).json();
+ await sleep(22000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result&&r.result.result?r.result.result.value:undefined};
+ await ev("(function(){var m=document.querySelector('.modal.fade');if(m&&m.getBoundingClientRect().width>0){var b=[...m.querySelectorAll('button,a')].find(function(x){return /Continue editing/i.test(x.innerText)});if(b)b.click()}return 1})()");
+ await sleep(3500);
+ console.log('N0='+await ev("document.querySelectorAll('.section.js-section').length"));
+ await ev("(function(){var s=[...document.querySelectorAll('.section.js-section')].find(function(e){return /Inside the pack/.test(e.innerText)});s.scrollIntoView({block:'center'});(s.querySelector('.inner-wrapper')||s).click();return 1})()");
+ await sleep(8000);
+ await ev("(function(){var e=[...document.querySelectorAll('button,a')].find(function(x){return /^\\s*Delete Section\\s*$/.test(x.innerText||'')&&x.getBoundingClientRect().width>0});if(e)e.click();return 1})()");
+ await sleep(3000);
+ await ev("(function(){var b=[...document.querySelectorAll('button,a,div,span')].find(function(x){return /Yes,?\\s*Delete/i.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>20});if(b)b.click();return 1})()");
+ await sleep(4000);
+ console.log('N1='+await ev("document.querySelectorAll('.section.js-section').length"));
+ console.log('ST='+await ev("(function(){var s=document.querySelector('.js-save-button'),p=document.querySelector('.js-publish-button');function d(b){if(!b)return 'no';var r=b.getBoundingClientRect();var c=getComputedStyle(b);return Math.round(r.width)+'x'+Math.round(r.height)+' '+(c.display)+' '+(c.visibility)+' disabled='+(b.disabled||b.classList.contains('disabled'))}return 'save:'+d(s)+' pub:'+d(p)})()"));
+ console.log('LOAD='+await ev("document.querySelectorAll('.loading,[class*=loader],.spinner').length"));
+ console.log('TOAST='+await ev("document.body.innerText.replace(/[\\r\\n\\t]+/g,' | ').slice(0,260)"));
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0)})();

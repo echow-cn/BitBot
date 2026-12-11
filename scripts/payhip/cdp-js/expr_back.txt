@@ -1,0 +1,12 @@
+(async()=>{
+  const clk=(t)=>{const el=[...document.querySelectorAll('button,a,div,span')].find(e=>e.children.length===0 && (e.innerText||'').trim()===t && e.offsetParent!==null); if(el){el.click();return true} return false};
+  const backs=clk('Back');
+  await new Promise(r=>setTimeout(r,3500));
+  const items=[...document.querySelectorAll('*')].filter(e=>{
+    const t=(e.innerText||'').trim();
+    if(!t||t.length>45||t.includes('\n'))return false;
+    const r=e.getBoundingClientRect();
+    return r.width>80 && r.height>=16 && r.height<70 && e.children.length<=3;
+  }).map(e=>{const r=e.getBoundingClientRect();return {t:(e.innerText||'').trim().slice(0,42),x:r.left|0,y:r.top|0,w:r.width|0,h:r.height|0}});
+  return JSON.stringify({backs,items:items.slice(0,45),body:document.body.innerText.replace(/\n+/g,' | ').slice(0,400)});
+})()

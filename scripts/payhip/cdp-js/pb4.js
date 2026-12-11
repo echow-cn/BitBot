@@ -1,0 +1,1 @@
+(()=>{const d=window.payhipBuilder.currentPageData.pageData;if(!d)return 'NO';return JSON.stringify({keys:Object.keys(d).slice(0,25),secs:(d.sections||[]).map(s=>({ty:s.sectionType||s.type,keys:Object.keys(s.sectionData||{}).join(',')})).slice(0,10)}).slice(0,1200)})()

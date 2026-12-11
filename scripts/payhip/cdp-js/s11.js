@@ -1,0 +1,1 @@
+(()=>{return JSON.stringify([...document.querySelectorAll('input[type=text],textarea')].filter(e=>{const r=e.getBoundingClientRect();return r.width>40}).map(e=>{const g=e.closest('.form-group')||e.parentElement;return {lbl:(g.innerText||'').replace(/\s+/g,' ').slice(0,28),v:(e.value||'').slice(0,40)}}).slice(0,10))})()

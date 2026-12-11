@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ const clk=async(x,y,c)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});await sleep(150);await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:c});await sleep(70);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:c})};
+ console.log('HDRHTML '+await ev(`document.querySelector('.js-menu-heading-wrapper').outerHTML.slice(0,320)`));
+ await clk(276,89,1);await sleep(3000);
+ console.log('MENU '+await ev(`JSON.stringify([...document.querySelectorAll('.dropdown-menu, .menu, ul')].filter(u=>{const r=u.getBoundingClientRect();return r.width>60&&r.height>20&&getComputedStyle(u).display!=='none'}).map(u=>u.innerText.replace(/\\n/g,' | ').slice(0,150)))`));
+ ws.close();process.exit(0)})();

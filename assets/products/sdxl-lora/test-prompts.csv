@@ -1,0 +1,41 @@
+trigger,style,prompt,resolution,steps,cfg
+pm_style,Product & Mood,"hero shot of ceramic bottle, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of leather bag, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of skincare tube, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of wireless earbuds, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of coffee bag, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of candle jar, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of sneaker, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of watch, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of notebook, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_style,Product & Mood,"hero shot of sunglasses, pm_style, warm concrete, single source light",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of ceramic bottle, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of leather bag, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of skincare tube, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of wireless earbuds, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of coffee bag, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of candle jar, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of sneaker, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of watch, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of notebook, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_soft,Soft Studio,"ad visual of sunglasses, pm_soft, pastel seamless backdrop",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, ceramic bottle, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, leather bag, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, skincare tube, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, wireless earbuds, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, coffee bag, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, candle jar, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, sneaker, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, watch, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, notebook, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_editorial,Editorial Mono,"editorial still life, sunglasses, pm_editorial, hard shadow",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, ceramic bottle, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, leather bag, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, skincare tube, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, wireless earbuds, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, coffee bag, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, candle jar, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, sneaker, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, watch, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, notebook, pm_seasonal, amber light",1024x1024,30,6.5
+pm_seasonal,Seasonal Warmth,"seasonal campaign, sunglasses, pm_seasonal, amber light",1024x1024,30,6.5

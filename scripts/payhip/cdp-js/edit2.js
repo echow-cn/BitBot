@@ -1,0 +1,11 @@
+const {get}=require('./cdp.js');
+(async()=>{const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));
+ const t=l.find(x=>x.type==='page'&&/builder/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0;const pend={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&pend[d.id]){pend[d.id](d.result||d.error);delete pend[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,p={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:m,params:p}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});if(r.exceptionDetails)return 'EXC '+r.exceptionDetails.text; return r.result&&r.result.value};
+ console.log(await ev(`JSON.stringify([...document.querySelectorAll('[title],[aria-label],button,a')].filter(e=>e.offsetParent&&/color|theme|style|design|font/i.test((e.title||'')+(e.getAttribute('aria-label')||'')+(e.innerText||''))).map(e=>(e.title||e.getAttribute('aria-label')||e.innerText||'').trim().slice(0,25)+'|'+(e.className||'').slice(0,25)).slice(0,15))`));
+ console.log(await ev(`JSON.stringify([...document.querySelectorAll('.builder-left-toolbar *, .left-toolbar *, [class*=toolbar] [title]')].filter(e=>e.offsetParent).map(e=>(e.title||e.getAttribute('aria-label')||'').slice(0,20)).filter(Boolean).slice(0,20))`));
+ ws.close();})();

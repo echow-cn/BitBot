@@ -1,0 +1,224 @@
+{
+  "name": "02 - Payhip order to sheet and alert",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Trigger is a Payhip webhook (Store settings > Webhooks).\nPoint it to https://YOUR-N8N/webhook/payhip-order.\nThe workflow also answers Payhip's verification ping automatically.",
+        "height": 260,
+        "width": 420,
+        "color": 3
+      },
+      "id": "12fcc8db3df644a197",
+      "name": "Note 4425",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Sheet columns must be in this order:\ndate | order | email | product | amount | currency | coupon",
+        "height": 260,
+        "width": 420,
+        "color": 3
+      },
+      "id": "87df572a456b4f0387",
+      "name": "Note 267e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "path": "payhip-order",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e48f111d6d3d4cf698",
+      "name": "Payhip webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nif (!body || !body.id) {\n  return [{ json: { ping: true } }];\n}\nconst amount = Number(body.price ?? body.total ?? 0);\nreturn [{ json: {\n  order: String(body.id),\n  email: body.email || '',\n  product: (body.items && body.items[0] && body.items[0].product_name) || body.product_name || '',\n  amount: amount.toFixed(2),\n  currency: body.currency || 'USD',\n  coupon: (body.coupon_code || body.discount_code || ''),\n  date: new Date().toISOString()\n} }];"
+      },
+      "id": "0000d40e2622409289",
+      "name": "Handle ping + flatten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "5a93dd97313a4b59b5",
+              "leftValue": "={{ $json.ping }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "495bee93e5104b758f",
+      "name": "Filter out pings",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Orders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "order": "={{ $json.order }}",
+            "email": "={{ $json.email }}",
+            "product": "={{ $json.product }}",
+            "amount": "={{ $json.amount }}",
+            "currency": "={{ $json.currency }}",
+            "coupon": "={{ $json.coupon }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "f73d224227234e51be",
+      "name": "Append to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "REPLACE_CHAT_ID",
+        "text": "=New order {{ $json.currency }} {{ $json.amount }} - {{ $json.product }} - {{ $json.email }}",
+        "additionalFields": {}
+      },
+      "id": "e5218494a80e4d349a",
+      "name": "Telegram alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      },
+      "id": "0d2a8694f38a4a099b",
+      "name": "Reply 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Payhip webhook": {
+      "main": [
+        [
+          {
+            "node": "Handle ping + flatten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle ping + flatten": {
+      "main": [
+        [
+          {
+            "node": "Filter out pings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter out pings": {
+      "main": [
+        [
+          {
+            "node": "Append to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to sheet": {
+      "main": [
+        [
+          {
+            "node": "Telegram alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

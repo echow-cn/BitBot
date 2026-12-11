@@ -1,0 +1,10 @@
+const {tab,evalJs}=require('./cdp.js');
+(async()=>{const c=await tab(/builder\/public/);
+ const pos=await evalJs(c,`(()=>{const f=document.querySelectorAll('iframe')[0];const fr=f.getBoundingClientRect();const d=f.contentDocument;const s=d.querySelectorAll('.section-wrapper')[2];s.scrollIntoView({block:'center'});const t=s.querySelector('.about-me-text-wrapper')||s;const r=t.getBoundingClientRect();return JSON.stringify({x:fr.left+r.left+30,y:fr.top+r.top+30,ch:fr.height,sh:f.contentWindow.scrollY})})()`);
+ console.log(pos);
+ const p=JSON.parse(pos);
+ await c.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y});
+ await c.send('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1});
+ await c.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1});
+ await new Promise(r=>setTimeout(r,2500));
+ console.log(await evalJs(c,`document.body.innerText.replace(/\\n{2,}/g,'\\n').split('\\n').slice(0,25).join(' | ')`));c.close();})();

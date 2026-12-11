@@ -1,0 +1,13 @@
+(async()=>{
+  const clickText = (t)=>{
+    const el=[...document.querySelectorAll('*')].filter(e=>e.children.length===0 && (e.innerText||'').trim().startsWith(t) && e.getBoundingClientRect().left>0)[0];
+    if(el){el.click();return true} return false;
+  };
+  const ok = clickText('Prompt packs that ship');
+  await new Promise(r=>setTimeout(r,4000));
+  const panels=[...document.querySelectorAll('div,input,select,button')].filter(e=>e.offsetParent!==null);
+  const inputs=[...document.querySelectorAll('input,select,textarea')].filter(e=>e.offsetParent!==null).map(e=>({n:e.name,t:e.type||e.tagName,v:(e.value||'').slice(0,60),ph:e.placeholder}));
+  const btns=[...document.querySelectorAll('button,a')].filter(e=>e.offsetParent!==null).map(e=>(e.innerText||'').trim()).filter(x=>x&&x.length<20);
+  const links=[...document.querySelectorAll('input[type=text],input:not([type])')].filter(e=>e.offsetParent!==null).map(e=>({n:e.name,v:e.value}));
+  return JSON.stringify({ok,inputs,inputsN:inputs.length,links,body:document.body.innerText.replace(/\n+/g,' | ').slice(0,700)});
+})()

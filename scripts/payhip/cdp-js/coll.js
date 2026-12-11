@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:'ERR'};
+ console.log('CL '+await ev(`(()=>{const m=[...document.querySelectorAll('.modal')].find(x=>x.getBoundingClientRect().width>200);const c=[...m.querySelectorAll('.js-url-picker-popover *')].find(e=>e.children.length===0&&e.innerText.trim()==='Collections');if(!c)return 'NO';c.click();return 'ok'})()`));
+ await sleep(3500);
+ console.log('POP '+await ev(`(()=>{const m=[...document.querySelectorAll('.modal')].find(x=>x.getBoundingClientRect().width>200);const p=m.querySelector('.js-url-picker-popover');return p.innerText.replace(/\\s+/g,' ').slice(0,300)})()`));
+ console.log('IT '+await ev(`JSON.stringify([...document.querySelectorAll('.modal .js-url-picker-popover *')].filter(e=>e.children.length===0&&e.innerText.trim()&&e.getBoundingClientRect().height>0).map(e=>{const r=e.getBoundingClientRect();return [e.innerText.trim().slice(0,26),Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]}).slice(0,20))`));
+ ws.close();process.exit(0)})();

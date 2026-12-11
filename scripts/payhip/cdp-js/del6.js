@@ -1,0 +1,28 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{
+ const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/builder/public'),{method:'PUT'})).json();
+ await sleep(22000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result&&r.result.result?r.result.result.value:undefined};
+ await ev("(function(){var m=document.querySelector('.modal.fade');if(m&&m.getBoundingClientRect().width>0){var b=[...m.querySelectorAll('button,a')].find(function(x){return /Continue editing/i.test(x.innerText)});if(b)b.click()}return 1})()");
+ await sleep(3500);
+ await ev("(function(){var s=[...document.querySelectorAll('.section.js-section')].find(function(e){return /Inside the pack/.test(e.innerText)});s.scrollIntoView({block:'center'});(s.querySelector('.inner-wrapper')||s).click();return 1})()");
+ await sleep(8000);
+ await ev("(function(){var e=[...document.querySelectorAll('button,a')].find(function(x){return /^\\s*Delete Section\\s*$/.test(x.innerText||'')&&x.getBoundingClientRect().width>0});if(e)e.click();return 1})()");
+ await sleep(3000);
+ await ev("(function(){var b=[...document.querySelectorAll('button,a,div,span')].find(function(x){return /Yes,?\\s*Delete/i.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>20});if(b)b.click();return 1})()");
+ await sleep(4000);
+ console.log('BACK='+await ev("(function(){var b=document.querySelector('.js-go-back-mode,[class*=back-link]');if(!b)return 'NO';b.click();return 'ok'})()"));
+ await sleep(12000);
+ console.log('N='+await ev("document.querySelectorAll('.section.js-section').length")+' LOAD='+await ev("document.querySelectorAll('.loading,[class*=loader],.spinner').length"));
+ console.log('ST='+await ev("(function(){var s=document.querySelector('.js-save-button');if(!s)return 'nosave';var r=s.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)})()"));
+ console.log('S='+await ev("(function(){var b=document.querySelector('.js-save-button');if(!b||b.getBoundingClientRect().width<1)return 'HIDDEN';b.click();return 'ok'})()"));
+ await sleep(13000);
+ console.log('M1='+await ev("(function(){var m=[...document.querySelectorAll('.modal')].filter(function(x){return x.getBoundingClientRect().width>200});return m.length?m[0].innerText.replace(/\\s+/g,' ').slice(0,60):'none'})()"));
+ console.log('P='+await ev("(function(){var b=document.querySelector('.js-publish-button');if(!b)return 'NO';b.click();return 'ok'})()"));
+ await sleep(14000);
+ console.log('M2='+await ev("(function(){var m=[...document.querySelectorAll('.modal')].filter(function(x){return x.getBoundingClientRect().width>200});return m.length?m[0].innerText.replace(/\\s+/g,' ').slice(0,60):'none'})()"));
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0)})();

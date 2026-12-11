@@ -1,0 +1,3 @@
+pm_style, hero shot of a ceramic vase, stone plinth, single softbox --w 1024 --h 1024 --s 30 --l 6.5 --d 734021
+pm_style, leather bag on warm concrete, side light --w 1024 --h 1280 --s 30 --l 6.5 --d 118834
+pm_style, skincare bottle on travertine, soft shadow --w 1024 --h 1024 --s 30 --l 6.5 --d 90211

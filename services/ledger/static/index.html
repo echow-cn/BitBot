@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目台账 · 数据大屏</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0b1220">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow g1"></div>
+<div class="bg-glow g2"></div>
+
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><span></span></div>
+      <div class="brand-txt">
+        <h1>项目台账</h1>
+        <p>LEDGER · REALTIME</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview">
+        <i class="ico">◈</i><span>总览</span><em class="live-tag">LIVE</em>
+      </button>
+      <div class="nav-sep"></div>
+      <div class="nav-cap">项目 / PROJECTS</div>
+      <div id="projNav" class="proj-nav"></div>
+    </nav>
+
+    <div class="side-foot">
+      <span class="dot" id="connDot"></span>
+      <span id="connState">连接中</span>
+      <span class="ver">v1.2</span>
+      <button class="quit" id="quitBtn" title="退出登录">退出</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">总览 <b>/ OVERVIEW</b></div>
+      <div class="top-right">
+        <div class="ticker-mini" id="tickerMini"></div>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- ================= 总览 ================= -->
+    <section id="view-overview" class="view">
+      <div class="kpi-row">
+        <div class="kpi">
+          <p class="k-label">今日收入 <em>TODAY</em></p>
+          <p class="k-val"><small>$</small><span id="k-today">0</span></p>
+          <p class="k-sub"><span id="k-today-ord">0</span> 单 · 汇率 7.10</p>
+          <div class="k-bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="kpi">
+          <p class="k-label">本月收入 <em>MONTH</em></p>
+          <p class="k-val"><small>$</small><span id="k-month">0</span></p>
+          <p class="k-sub"><span id="k-month-ord">0</span> 单 · 环比 <span class="up" id="k-mom">—</span></p>
+          <div class="k-bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="kpi">
+          <p class="k-label">累计收入 <em>TOTAL</em></p>
+          <p class="k-val"><small>$</small><span id="k-total">0</span></p>
+          <p class="k-sub">≈ ¥<span id="k-total-cny">0</span> · 共 <span id="k-total-ord">0</span> 单</p>
+          <div class="k-bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="kpi">
+          <p class="k-label">平均客单价 <em>AOV</em></p>
+          <p class="k-val"><small>$</small><span id="k-aov">0</span></p>
+          <p class="k-sub">全站均价 · USD</p>
+          <div class="k-bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="kpi kpi-roi">
+          <p class="k-label">回本进度 <em>ROI</em></p>
+          <div class="roi-wrap">
+            <canvas id="roiRing" width="132" height="132"></canvas>
+            <div class="roi-num"><b id="k-roi-pct">0</b><small>%</small></div>
+          </div>
+          <p class="k-sub">¥<span id="k-roi">0</span> / ¥<span id="k-roi-target">5000</span></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card span2">
+          <div class="card-head">
+            <h3>收入趋势 <em>30 DAYS</em></h3>
+            <div class="legend"><i class="lg-cyan"></i>日收入 <i class="lg-violet"></i>订单量</div>
+          </div>
+          <canvas id="trendChart" class="chart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>平台结构 <em>CHANNEL</em></h3></div>
+          <canvas id="donutChart" class="chart chart-sq"></canvas>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><h3>项目排行 <em>RANKING</em></h3></div>
+          <div id="rankList" class="rank-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>近 14 天流水 <em>FLOW</em></h3></div>
+          <canvas id="miniBar" class="chart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>实时事件 <em>LIVE FEED</em></h3><span class="pulse"></span></div>
+          <div id="eventFeed" class="event-feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 项目 ================= -->
+    <section id="view-project" class="view hidden">
+      <div class="proj-head">
+        <div>
+          <div class="proj-title"><span class="pdot" id="pdot"></span><h2 id="pname">—</h2>
+            <span class="tag" id="pcat">—</span><span class="tag tag-on" id="pstatus">active</span>
+          </div>
+          <p class="proj-desc" id="pnote">项目数据地图</p>
+        </div>
+        <div class="proj-kpis">
+          <div class="pk"><p>本月收入</p><b>$<span id="pm-rev">0</span></b></div>
+          <div class="pk"><p>本月订单</p><b><span id="pm-ord">0</span></b></div>
+          <div class="pk"><p>累计收入</p><b>$<span id="pt-rev">0</span></b></div>
+          <div class="pk"><p>转化率</p><b><span id="pconv">0</span>%</b></div>
+        </div>
+      </div>
+
+      <div class="card card-map">
+        <div class="card-head">
+          <h3>数据地图 <em>DATA MAP</em></h3>
+          <span class="hint">中心 = 项目 · 中环 = 平台 · 外环 = 商品 · 线宽 = 收入</span>
+        </div>
+        <svg id="mapSvg" viewBox="0 0 920 480" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><h3>近 14 天 <em>TREND</em></h3></div>
+          <canvas id="pBar" class="chart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>转化漏斗 <em>FUNNEL</em></h3></div>
+          <div id="funnel" class="funnel"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>商品排行 <em>SKU</em></h3></div>
+          <div id="skuList" class="rank-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>最近订单 <em>ORDERS</em></h3></div>
+        <table class="tbl">
+          <thead><tr><th>时间</th><th>商品</th><th>平台</th><th>地区</th><th>买家</th><th class="ta-r">金额</th></tr></thead>
+          <tbody id="orderRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

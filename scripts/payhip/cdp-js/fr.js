@@ -1,0 +1,11 @@
+const BASE='http://127.0.0.1:9222';
+(async()=>{const expr=process.argv[2];const list=await (await fetch(BASE+'/json/list')).json();const t=list.find(x=>x.type==='page'&&/builder\/public/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={},ctx=[];
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.method==='Runtime.executionContextCreated')ctx.push({id:d.params.context.id,f:d.params.context.auxData&&d.params.context.auxData.frameId});if(d.id&&p[d.id]){p[d.id](d);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ await send('Runtime.enable');await new Promise(r=>setTimeout(r,1500));
+ const ft=await send('Page.getFrameTree');let prev=null;(function w(n){if(n.frame.url.includes('WeeStore'))prev=n.frame.id;(n.childFrames||[]).forEach(w)})(ft.result.frameTree);
+ const c=ctx.find(x=>x.f===prev);
+ const r=await send('Runtime.evaluate',{contextId:c&&c.id,expression:expr,returnByValue:true});
+ console.log('R '+(r.result&&r.result.result?JSON.stringify(r.result.result.value):'ERR '+(r.result&&r.result.exceptionDetails&&r.result.exceptionDetails.text)));
+ ws.close();process.exit(0)})();

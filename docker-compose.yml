@@ -38,6 +38,26 @@ services:
     networks:
       - woc_default
 
+  # 项目台账大屏：Payhip 商品/订单/营收/事件看板（纯标准库 Python，零依赖）。
+  # 源码在 services/ledger，数据在 var/ledger（原 /vol2/1000/DockerDir/project-ledger/data 已迁入）。
+  ledger:
+    build: ./services/ledger
+    image: bitbot-ledger:1.0
+    container_name: project-ledger
+    restart: unless-stopped
+    ports:
+      - "${LEDGER_PORT:-18088}:8000"
+    environment:
+      TZ: Asia/Shanghai
+      DB_PATH: /data/ledger.db
+      PORT: "8000"
+      DEMO: "0"
+      VIEW_TOKEN: ${LEDGER_VIEW_TOKEN:-yy930814}
+      ADMIN_TOKEN: ${LEDGER_ADMIN_TOKEN:-ledger-admin-2026}
+      WEBHOOK_SECRET: ${LEDGER_WEBHOOK_SECRET:-}
+    volumes:
+      - ./var/ledger:/data
+
   # PC 通道：唯一常驻的 SSH 容器，替代早先散落的临时 qinglong 容器。
   # 不需要远端操作 PC 时可 `docker compose stop pc-channel` 释放资源。
   pc-channel:

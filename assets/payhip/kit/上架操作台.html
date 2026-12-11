@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payhip 上架操作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0f14;color:#e6e9ef;font:14px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:20px 28px;border-bottom:1px solid #1e2530;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:600}
+.meta{color:#8b95a6;font-size:12px}
+.progress{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:#8b95a6}
+.bar{width:160px;height:6px;background:#1e2530;border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f81f7,#39c5bb);transition:width .3s}
+nav{display:flex;gap:6px;padding:12px 28px;border-bottom:1px solid #1e2530;overflow-x:auto}
+.tab{background:#131922;border:1px solid #1e2530;color:#9aa4b2;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tab.active{background:#1b2431;color:#e6e9ef;border-color:#2f81f7}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot.可立即上架{background:#3fb950}.dot.待补货{background:#d29922}.dot.预售{background:#8b5cf6}
+main{padding:22px 28px 60px;max-width:1180px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 4px}
+.sub{color:#8b95a6;font-size:12px}
+.badge{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.badge.可立即上架{color:#3fb950;border-color:#1f6f36}.badge.待补货{color:#d29922;border-color:#6b4c12}.badge.预售{color:#a78bfa;border-color:#4c3a86}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:22px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.flabel{display:flex;align-items:center;gap:10px;font-size:12px;color:#8b95a6;margin-bottom:5px}
+.copy{background:#1b2431;border:1px solid #2a3441;color:#7fb3ff;font-size:11px;padding:2px 9px;border-radius:6px;cursor:pointer}
+.copy:hover{background:#22303f}.copy.ok{color:#3fb950;border-color:#1f6f36}
+input,textarea{width:100%;background:#11161e;border:1px solid #1e2530;color:#dfe4ec;border-radius:8px;padding:9px 11px;font:13px/1.55 inherit;resize:vertical}
+.hint{background:#11161e;border:1px dashed #263040;color:#9aa4b2;border-radius:8px;padding:8px 11px;font-size:12px;word-break:break-all}
+aside img{width:100%;border-radius:10px;border:1px solid #1e2530;display:block;margin-bottom:14px}
+.checks{background:#11161e;border:1px solid #1e2530;border-radius:10px;padding:12px}
+.ctitle{font-size:12px;color:#8b95a6;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c3cbd8;padding:3px 0;cursor:pointer}
+.chk input{width:auto;accent-color:#2f81f7}
+footer{border-top:1px solid #1e2530;padding:16px 28px;color:#6d7686;font-size:12px}
+footer code{color:#8b95a6}
+</style></head><body>
+<header>
+  <h1>Payhip 上架操作台</h1>
+  <span class="meta">5 个 SKU · 逐字段复制 · 勾选存本地</span>
+  <div class="progress"><div class="bar"><i id="bar"></i></div><span id="ptxt">0 / 40</span></div>
+</header>
+<nav><button class="tab active" data-i="0">comfyui-pack<span class="dot 待补货"></span></button><button class="tab" data-i="1">sdxl-lora<span class="dot 待补货"></span></button><button class="tab" data-i="2">prompt-lib<span class="dot 可立即上架"></span></button><button class="tab" data-i="3">video-assets<span class="dot 预售"></span></button><button class="tab" data-i="4">n8n-templates<span class="dot 预售"></span></button></nav>
+<main>
+<section class="panel active" data-i="0">
+  <div class="phead">
+    <div><h2>1. ComfyUI 电商图工作流包 — $19</h2><div class="sub">5 plug-and-play ComfyUI workflows for product photography: main image, scene composite, wh</div></div>
+    <span class="badge 待补货">待补货</span>
+  </div>
+  <div class="grid">
+    <div class="fields"><div class="field"><div class="flabel">Product title<button class="copy" data-copy="0-t">复制</button></div><input readonly value="ComfyUI E-commerce Image Workflow Pack — 5 Ready-to-Use Workflows"></div><div class="field"><div class="flabel">Subtitle<button class="copy" data-copy="0-s">复制</button></div><input readonly value="5 plug-and-play ComfyUI workflows for product photography: main image, scene composite, white-background batch, model swap and long detail pages. Instant download, commercial license."></div><div class="field"><div class="flabel">Price<button class="copy" data-copy="0-p">复制</button></div><input readonly value="19 USD（Bundle 升级：含换装+详情页全套 39 USD）"></div><div class="field"><div class="flabel">Tags<button class="copy" data-copy="0-g">复制</button></div><input readonly value="comfyui stable-diffusion workflow ecommerce product-photography sdxl ai-art automation json digital-download"></div><div class="field"><div class="flabel">Description<button class="copy" data-copy="0-d">复制</button></div><textarea readonly rows="12">Stop rebuilding node graphs from scratch. This pack gives you five production-tested ComfyUI workflows that output clean, sellable e-commerce images.
+
+What you get
+- 01_product_main_image.json — hero shots with controlled lighting and background separation
+- 02_scene_composite.json — place any product into a believable lifestyle scene
+- 03_white_bg_batch.json — batch-clean cutouts for marketplace listings (Amazon/Shopify ready)
+- 04_model_swap.json — swap outfits and models while keeping product identity
+- 05_detail_page_long.json — vertical detail-page compositions, export-ready
+
+Plus
+- Installation guide with the exact custom-node list
+- Parameter cheat sheet (sampler, steps, CFG, resolution per use case)
+- Troubleshooting doc for the 6 errors that break most setups
+- Before/after sample images</textarea></div>
+      <div class="field"><div class="flabel">交付文件（上传到 Payhip Product file）</div><div class="hint">（待补）workflows/*.json 打包为 comfyui-pack_v1.0.zip</div></div>
+      <div class="field"><div class="flabel">封面图</div><div class="hint">covers/comfyui-pack_cover.png（1200×630）</div></div>
+    </div>
+    <aside>
+      <img src="covers/comfyui-pack_cover.png" alt="cover">
+      <div class="checks"><div class="ctitle">上架勾选（本机保存）</div><label class="chk"><input type="checkbox" data-k="comfyui-pack-0">粘贴标题</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-1">粘贴副标题</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-2">粘贴描述</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-3">填价格</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-4">填标签</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-5">上传封面</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-6">上传交付文件</label><label class="chk"><input type="checkbox" data-k="comfyui-pack-7">设为公开/预售</label></div>
+    </aside>
+  </div>
+</section>
+<section class="panel" data-i="1">
+  <div class="phead">
+    <div><h2>2. SDXL LoRA 模型包 — $12 / Bundle $35</h2><div class="sub">Four SDXL LoRAs for commercial-grade product and mood imagery: product-photography realism</div></div>
+    <span class="badge 待补货">待补货</span>
+  </div>
+  <div class="grid">
+    <div class="fields"><div class="field"><div class="flabel">Product title<button class="copy" data-copy="1-t">复制</button></div><input readonly value="SDXL Product &amp; Mood LoRA Pack — 4 Styles, Trigger Words Included"></div><div class="field"><div class="flabel">Subtitle<button class="copy" data-copy="1-s">复制</button></div><input readonly value="Four SDXL LoRAs for commercial-grade product and mood imagery: product-photography realism, film grain, cyber neon and minimal white space. Trigger words and recommended weights included."></div><div class="field"><div class="flabel">Price<button class="copy" data-copy="1-p">复制</button></div><input readonly value="单模型 12 USD；全家桶（4 个）35 USD"></div><div class="field"><div class="flabel">Tags<button class="copy" data-copy="1-g">复制</button></div><input readonly value="sdxl lora stable-diffusion model product-photography film-grain cyberpunk minimal safetensors ai-model"></div><div class="field"><div class="flabel">Description<button class="copy" data-copy="1-d">复制</button></div><textarea readonly rows="12">Four LoRAs trained on curated commercial datasets — not scraped junk. Each one solves a specific look without wrecking your base model.
+
+| LoRA | What it does | Trigger | Weight |
+|---|---|---|---|
+| Product Photography v1 | Studio crispness, realistic material response | pdtl | 0.7–0.9 |
+| Film Grain v1 | Analogue texture, controlled highlight rolloff | flmg | 0.6–0.8 |
+| Cyber Neon v1 | Wet-street neon, magenta/cyan rim light | cbrn | 0.7–1.0 |
+| Minimal White v1 | High-key negative space, editorial calm | mnwl | 0.6–0.85 |
+
+What you get
+- 4 × .safetensors files (SDXL 1.0 compatible)
+- Trigger-word and parameter guide
+- Training metadata (base model, dataset size, steps, epoch)
+- 4 sample images per LoRA with exact settings</textarea></div>
+      <div class="field"><div class="flabel">交付文件（上传到 Payhip Product file）</div><div class="hint">（待补）4 个 .safetensors + 指南打包 sdxl-lora_v1.0.zip</div></div>
+      <div class="field"><div class="flabel">封面图</div><div class="hint">covers/sdxl-lora_cover.png（1200×630）</div></div>
+    </div>
+    <aside>
+      <img src="covers/sdxl-lora_cover.png" alt="cover">
+      <div class="checks"><div class="ctitle">上架勾选（本机保存）</div><label class="chk"><input type="checkbox" data-k="sdxl-lora-0">粘贴标题</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-1">粘贴副标题</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-2">粘贴描述</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-3">填价格</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-4">填标签</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-5">上传封面</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-6">上传交付文件</label><label class="chk"><input type="checkbox" data-k="sdxl-lora-7">设为公开/预售</label></div>
+    </aside>
+  </div>
+</section>
+<section class="panel" data-i="2">
+  <div class="phead">
+    <div><h2>3. 垂直提示词库 — $9</h2><div class="sub">160 tested prompts for product photography, portrait lighting and architectural space. Not</div></div>
+    <span class="badge 可立即上架">可立即上架</span>
+  </div>
+  <div class="grid">
+    <div class="fields"><div class="field"><div class="flabel">Product title<button class="copy" data-copy="2-t">复制</button></div><input readonly value="Vertical Prompt Library — 160 Commercial Prompts (E-commerce · Portrait · Architecture)"></div><div class="field"><div class="flabel">Subtitle<button class="copy" data-copy="2-s">复制</button></div><input readonly value="160 tested prompts for product photography, portrait lighting and architectural space. Notion copy + PDF export, bilingual notes."></div><div class="field"><div class="flabel">Price<button class="copy" data-copy="2-p">复制</button></div><input readonly value="9 USD（低价引流品，用于邮件列表获客）"></div><div class="field"><div class="flabel">Tags<button class="copy" data-copy="2-g">复制</button></div><input readonly value="prompts midjourney stable-diffusion flux ecommerce portrait architecture notion pdf ai-prompts"></div><div class="field"><div class="flabel">Description<button class="copy" data-copy="2-d">复制</button></div><textarea readonly rows="12">Prompt packs are everywhere. Most are untested lists. This one is organised by commercial use case, with what each prompt is actually for and how to adjust it.
+
+Inside
+- E-commerce photography — 60 prompts (hero shot, flat lay, lifestyle, macro detail)
+- Portrait lighting — 50 prompts (Rembrandt, split, butterfly, high-key, hard-sun)
+- Architectural space — 50 prompts (interior, exterior, dusk, brutalist, minimal)
+- Universal negative pack
+- Notion duplicate link + PDF export
+- Bilingual usage notes (EN/中文)</textarea></div>
+      <div class="field"><div class="flabel">交付文件（上传到 Payhip Product file）</div><div class="hint">dist/prompt-lib_v1.0.zip（已就绪，112 KB）</div></div>
+      <div class="field"><div class="flabel">封面图</div><div class="hint">covers/prompt-lib_cover.png（1200×630）</div></div>
+    </div>
+    <aside>
+      <img src="covers/prompt-lib_cover.png" alt="cover">
+      <div class="checks"><div class="ctitle">上架勾选（本机保存）</div><label class="chk"><input type="checkbox" data-k="prompt-lib-0">粘贴标题</label><label class="chk"><input type="checkbox" data-k="prompt-lib-1">粘贴副标题</label><label class="chk"><input type="checkbox" data-k="prompt-lib-2">粘贴描述</label><label class="chk"><input type="checkbox" data-k="prompt-lib-3">填价格</label><label class="chk"><input type="checkbox" data-k="prompt-lib-4">填标签</label><label class="chk"><input type="checkbox" data-k="prompt-lib-5">上传封面</label><label class="chk"><input type="checkbox" data-k="prompt-lib-6">上传交付文件</label><label class="chk"><input type="checkbox" data-k="prompt-lib-7">设为公开/预售</label></div>
+    </aside>
+  </div>
+</section>
+<section class="panel" data-i="3">
+  <div class="phead">
+    <div><h2>4. 短视频素材包 — $15（预售）</h2><div class="sub">Royalty-free 4K b-roll clips, 20 transitions and 10 caption style presets for short-form c</div></div>
+    <span class="badge 预售">预售</span>
+  </div>
+  <div class="grid">
+    <div class="fields"><div class="field"><div class="flabel">Product title<button class="copy" data-copy="3-t">复制</button></div><input readonly value="4K Short-Video Asset Pack — B-Roll, Transitions &amp; Caption Styles"></div><div class="field"><div class="flabel">Subtitle<button class="copy" data-copy="3-s">复制</button></div><input readonly value="Royalty-free 4K b-roll clips, 20 transitions and 10 caption style presets for short-form content. Commercial use included."></div><div class="field"><div class="flabel">Price<button class="copy" data-copy="3-p">复制</button></div><input readonly value="15 USD（预售期 9.9 USD，Coupon EARLY40）"></div><div class="field"><div class="flabel">Tags<button class="copy" data-copy="3-g">复制</button></div><input readonly value="4k b-roll stock-footage transitions capcut premiere short-video reels tiktok royalty-free"></div><div class="field"><div class="flabel">Description<button class="copy" data-copy="3-d">复制</button></div><textarea readonly rows="12">Built for creators shipping 3+ videos a week: footage and transitions that look expensive but cost one coffee.
+
+Inside
+- 30 × 4K b-roll clips (10–25 s each, no audio, LOG + Rec.709)
+- 20 transitions (Premiere / CapCut / DaVinci presets)
+- 10 caption style presets (SRT themes + font files)
+- Shot list with suggested hooks
+- Commercial license: client work allowed, resale not allowed</textarea></div>
+      <div class="field"><div class="flabel">交付文件（上传到 Payhip Product file）</div><div class="hint">（预售）首批交付前上传，或用外链交付</div></div>
+      <div class="field"><div class="flabel">封面图</div><div class="hint">covers/video-assets_cover.png（1200×630）</div></div>
+    </div>
+    <aside>
+      <img src="covers/video-assets_cover.png" alt="cover">
+      <div class="checks"><div class="ctitle">上架勾选（本机保存）</div><label class="chk"><input type="checkbox" data-k="video-assets-0">粘贴标题</label><label class="chk"><input type="checkbox" data-k="video-assets-1">粘贴副标题</label><label class="chk"><input type="checkbox" data-k="video-assets-2">粘贴描述</label><label class="chk"><input type="checkbox" data-k="video-assets-3">填价格</label><label class="chk"><input type="checkbox" data-k="video-assets-4">填标签</label><label class="chk"><input type="checkbox" data-k="video-assets-5">上传封面</label><label class="chk"><input type="checkbox" data-k="video-assets-6">上传交付文件</label><label class="chk"><input type="checkbox" data-k="video-assets-7">设为公开/预售</label></div>
+    </aside>
+  </div>
+</section>
+<section class="panel" data-i="4">
+  <div class="phead">
+    <div><h2>5. n8n 自动化模板包 — $25（预售）</h2><div class="sub">4 production n8n workflows: auto-publish to social, drip email sequences, order-notificati</div></div>
+    <span class="badge 预售">预售</span>
+  </div>
+  <div class="grid">
+    <div class="fields"><div class="field"><div class="flabel">Product title<button class="copy" data-copy="4-t">复制</button></div><input readonly value="n8n Automation Templates — Social Publishing, Email Sequences &amp; Order Bots"></div><div class="field"><div class="flabel">Subtitle<button class="copy" data-copy="4-s">复制</button></div><input readonly value="4 production n8n workflows: auto-publish to social, drip email sequences, order-notification bot and two-way data sync. Import JSON and go."></div><div class="field"><div class="flabel">Price<button class="copy" data-copy="4-p">复制</button></div><input readonly value="25 USD（预售 19 USD，Coupon EARLY25）"></div><div class="field"><div class="flabel">Tags<button class="copy" data-copy="4-g">复制</button></div><input readonly value="n8n automation workflow no-code self-hosted email-automation social-media webhook json productivity"></div><div class="field"><div class="flabel">Description<button class="copy" data-copy="4-d">复制</button></div><textarea readonly rows="12">Four workflows I actually run, exported with credentials stripped and comments added.
+
+Inside
+- Social auto-publisher (X / LinkedIn / Mastodon, queue + retry)
+- 5-step email drip sequence with tag-based branching
+- Order notification bot (webhook → Telegram/Discord, dedupe built in)
+- Two-way Airtable ↔ Notion sync with conflict rule
+- Setup doc: env vars, credential mapping, common failure modes
+- Free updates for major n8n versions</textarea></div>
+      <div class="field"><div class="flabel">交付文件（上传到 Payhip Product file）</div><div class="hint">（待补）workflows JSON + 安装 PDF 打包 n8n-templates_v1.0.zip</div></div>
+      <div class="field"><div class="flabel">封面图</div><div class="hint">covers/n8n-templates_cover.png（1200×630）</div></div>
+    </div>
+    <aside>
+      <img src="covers/n8n-templates_cover.png" alt="cover">
+      <div class="checks"><div class="ctitle">上架勾选（本机保存）</div><label class="chk"><input type="checkbox" data-k="n8n-templates-0">粘贴标题</label><label class="chk"><input type="checkbox" data-k="n8n-templates-1">粘贴副标题</label><label class="chk"><input type="checkbox" data-k="n8n-templates-2">粘贴描述</label><label class="chk"><input type="checkbox" data-k="n8n-templates-3">填价格</label><label class="chk"><input type="checkbox" data-k="n8n-templates-4">填标签</label><label class="chk"><input type="checkbox" data-k="n8n-templates-5">上传封面</label><label class="chk"><input type="checkbox" data-k="n8n-templates-6">上传交付文件</label><label class="chk"><input type="checkbox" data-k="n8n-templates-7">设为公开/预售</label></div>
+    </aside>
+  </div>
+</section></main>
+<footer>顺序建议：prompt-lib（9 USD 引流）→ ComfyUI 包 → SDXL LoRA → 两个预售。每上架 1 个，去 <code>https://app.echow.cn/</code> 确认商品出现在对应项目下。Webhook 已指向 <code>https://app.echow.cn/webhook/payhip</code>，首单自动记单。</footer>
+<script>
+const D=[{"title": "ComfyUI E-commerce Image Workflow Pack — 5 Ready-to-Use Workflows", "subtitle": "5 plug-and-play ComfyUI workflows for product photography: main image, scene composite, white-background batch, model swap and long detail pages. Instant download, commercial license.", "price": "19 USD（Bundle 升级：含换装+详情页全套 39 USD）", "tags": "comfyui stable-diffusion workflow ecommerce product-photography sdxl ai-art automation json digital-download", "desc": "Stop rebuilding node graphs from scratch. This pack gives you five production-tested ComfyUI workflows that output clean, sellable e-commerce images.\n\nWhat you get\n- 01_product_main_image.json — hero shots with controlled lighting and background separation\n- 02_scene_composite.json — place any product into a believable lifestyle scene\n- 03_white_bg_batch.json — batch-clean cutouts for marketplace listings (Amazon/Shopify ready)\n- 04_model_swap.json — swap outfits and models while keeping product identity\n- 05_detail_page_long.json — vertical detail-page compositions, export-ready\n\nPlus\n- Installation guide with the exact custom-node list\n- Parameter cheat sheet (sampler, steps, CFG, resolution per use case)\n- Troubleshooting doc for the 6 errors that break most setups\n- Before/after sample images"}, {"title": "SDXL Product & Mood LoRA Pack — 4 Styles, Trigger Words Included", "subtitle": "Four SDXL LoRAs for commercial-grade product and mood imagery: product-photography realism, film grain, cyber neon and minimal white space. Trigger words and recommended weights included.", "price": "单模型 12 USD；全家桶（4 个）35 USD", "tags": "sdxl lora stable-diffusion model product-photography film-grain cyberpunk minimal safetensors ai-model", "desc": "Four LoRAs trained on curated commercial datasets — not scraped junk. Each one solves a specific look without wrecking your base model.\n\n| LoRA | What it does | Trigger | Weight |\n|---|---|---|---|\n| Product Photography v1 | Studio crispness, realistic material response | pdtl | 0.7–0.9 |\n| Film Grain v1 | Analogue texture, controlled highlight rolloff | flmg | 0.6–0.8 |\n| Cyber Neon v1 | Wet-street neon, magenta/cyan rim light | cbrn | 0.7–1.0 |\n| Minimal White v1 | High-key negative space, editorial calm | mnwl | 0.6–0.85 |\n\nWhat you get\n- 4 × .safetensors files (SDXL 1.0 compatible)\n- Trigger-word and parameter guide\n- Training metadata (base model, dataset size, steps, epoch)\n- 4 sample images per LoRA with exact settings"}, {"title": "Vertical Prompt Library — 160 Commercial Prompts (E-commerce · Portrait · Architecture)", "subtitle": "160 tested prompts for product photography, portrait lighting and architectural space. Notion copy + PDF export, bilingual notes.", "price": "9 USD（低价引流品，用于邮件列表获客）", "tags": "prompts midjourney stable-diffusion flux ecommerce portrait architecture notion pdf ai-prompts", "desc": "Prompt packs are everywhere. Most are untested lists. This one is organised by commercial use case, with what each prompt is actually for and how to adjust it.\n\nInside\n- E-commerce photography — 60 prompts (hero shot, flat lay, lifestyle, macro detail)\n- Portrait lighting — 50 prompts (Rembrandt, split, butterfly, high-key, hard-sun)\n- Architectural space — 50 prompts (interior, exterior, dusk, brutalist, minimal)\n- Universal negative pack\n- Notion duplicate link + PDF export\n- Bilingual usage notes (EN/中文)"}, {"title": "4K Short-Video Asset Pack — B-Roll, Transitions & Caption Styles", "subtitle": "Royalty-free 4K b-roll clips, 20 transitions and 10 caption style presets for short-form content. Commercial use included.", "price": "15 USD（预售期 9.9 USD，Coupon EARLY40）", "tags": "4k b-roll stock-footage transitions capcut premiere short-video reels tiktok royalty-free", "desc": "Built for creators shipping 3+ videos a week: footage and transitions that look expensive but cost one coffee.\n\nInside\n- 30 × 4K b-roll clips (10–25 s each, no audio, LOG + Rec.709)\n- 20 transitions (Premiere / CapCut / DaVinci presets)\n- 10 caption style presets (SRT themes + font files)\n- Shot list with suggested hooks\n- Commercial license: client work allowed, resale not allowed"}, {"title": "n8n Automation Templates — Social Publishing, Email Sequences & Order Bots", "subtitle": "4 production n8n workflows: auto-publish to social, drip email sequences, order-notification bot and two-way data sync. Import JSON and go.", "price": "25 USD（预售 19 USD，Coupon EARLY25）", "tags": "n8n automation workflow no-code self-hosted email-automation social-media webhook json productivity", "desc": "Four workflows I actually run, exported with credentials stripped and comments added.\n\nInside\n- Social auto-publisher (X / LinkedIn / Mastodon, queue + retry)\n- 5-step email drip sequence with tag-based branching\n- Order notification bot (webhook → Telegram/Discord, dedupe built in)\n- Two-way Airtable ↔ Notion sync with conflict rule\n- Setup doc: env vars, credential mapping, common failure modes\n- Free updates for major n8n versions"}];
+const boxes=[...document.querySelectorAll('.chk input')];
+const KEY='payhip-console-v1';
+function load(){const s=JSON.parse(localStorage.getItem(KEY)||'{}');boxes.forEach(b=>b.checked=!!s[b.dataset.k]);tick();}
+function save(){const s={};boxes.forEach(b=>s[b.dataset.k]=b.checked);localStorage.setItem(KEY,JSON.stringify(s));tick();}
+function tick(){const n=boxes.filter(b=>b.checked).length;document.getElementById('ptxt').textContent=n+' / '+boxes.length;document.getElementById('bar').style.width=(n/boxes.length*100)+'%';}
+boxes.forEach(b=>b.addEventListener('change',save));
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.querySelector('.panel[data-i="'+t.dataset.i+'"]').classList.add('active');
+});
+document.querySelectorAll('.copy').forEach(btn=>btn.onclick=async()=>{
+  const [i,k]=btn.dataset.copy.split('-');
+  const map={t:'title',s:'subtitle',p:'price',g:'tags',d:'desc'};
+  const txt=D[+i][map[k]];
+  try{await navigator.clipboard.writeText(txt);}catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  const old=btn.textContent;btn.textContent='已复制';btn.classList.add('ok');
+  setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok');},1200);
+});
+load();
+</script></body></html>

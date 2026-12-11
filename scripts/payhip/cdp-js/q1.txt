@@ -1,0 +1,1 @@
+JSON.stringify([...document.querySelectorAll('input,select,button')].filter(e=>{const r=e.getBoundingClientRect();return e.offsetParent!==null&&r.left>=0&&r.left<400&&r.top>40&&r.width>15&&r.height>10}).slice(0,12).map(e=>{const r=e.getBoundingClientRect();return [e.tagName,(e.value||'').slice(0,30),(e.innerText||'').trim().slice(0,22),(e.name||'').slice(0,18),(r.top|0)]}))

@@ -1,0 +1,14 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.id==='1212B3C884C852BB938AF8876A885C9B');
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ const stop=await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(z=>z.getBoundingClientRect().width>0&&z.getBoundingClientRect().top<80&&z.getBoundingClientRect().left>700&&z.getBoundingClientRect().left<820);if(!b)return 'null';return b.className+'|'+b.innerHTML.slice(0,60)})()`);
+ console.log('XB '+stop);
+ await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:777,y:44});
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x:777,y:44,button:'left',clickCount:1});
+ await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:777,y:44,button:'left',clickCount:1});
+ await sleep(2500);
+ console.log('MODAL '+await ev(`!!document.querySelector('form .js-navigation-menu-item-name-input')`));
+ console.log('ITEMS '+await ev(`JSON.stringify([...document.querySelectorAll('.navigation-menu-item')].map(e=>JSON.parse(e.getAttribute('data-item-json')).name))`));
+ ws.close();process.exit(0)})();

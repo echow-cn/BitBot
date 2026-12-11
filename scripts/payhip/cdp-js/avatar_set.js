@@ -1,0 +1,23 @@
+const {connect,openBuilder,sleep}=require('./lib.js');
+(async()=>{
+ const p=await connect();await openBuilder(p);await sleep(2500);
+ await p.ev(`(()=>{const s=[...document.querySelectorAll('.js-section')].find(e=>/art director|About/i.test(e.innerText));s.click();return 1})()`);
+ await sleep(4000);
+ await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a,div,span')].filter(e=>/^Replace$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);b[0].click();return 1})()`);
+ await sleep(3000);
+ const list=await p.ev(`(()=>{const imgs=[...document.querySelectorAll('.media-panel-library img')].filter(i=>/s3\\.amazonaws/.test(i.src));return JSON.stringify(imgs.map((i,idx)=>idx+':'+i.src.slice(-30)))})()`);
+ console.log(list);
+ await p.ev(`(()=>{const imgs=[...document.querySelectorAll('.media-panel-library img')].filter(i=>/s3\\.amazonaws/.test(i.src));imgs[imgs.length-1].click();return 1})()`);
+ await sleep(3000);
+ const ch=await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a')].find(e=>/^Choose this image$/i.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);if(!b)return 'no';b.click();return 'chosen'})()`);
+ console.log(ch);await sleep(3000);
+ const sv=await p.ev(`(()=>{const b=[...document.querySelectorAll('.js-save-button')].find(e=>{const r=e.getBoundingClientRect();return r.y<130&&r.x>0&&r.width>0});if(!b)return 'no';b.click();return 'saved'})()`);
+ console.log(sv);await sleep(7000);
+ const prev=await p.ev(`(()=>{const f=document.querySelector('.preview-iframe');const w=[...f.contentDocument.querySelectorAll('.js-section-wrapper')].find(e=>/art director/i.test(e.innerText));const im=w.querySelector('img');return im?im.currentSrc.slice(0,140):'no'})()`);
+ console.log('prev',prev);
+ const pub=await p.ev(`(()=>{const b=[...document.querySelectorAll('.js-publish-button')].find(e=>{const r=e.getBoundingClientRect();return r.y<130&&r.x>0});if(!b)return 'no';b.click();return 'pub'})()`);
+ console.log(pub);await sleep(9000);
+ await p.send('Page.navigate',{url:'https://payhip.com/WeeStore?v3='+Date.now()});await sleep(9000);
+ console.log(await p.ev(`(()=>{const w=[...document.querySelectorAll('.js-section-wrapper')].find(e=>/art director/i.test(e.innerText));const im=w.querySelector('img');return im?im.currentSrc.slice(0,140):'no'})()`));
+ process.exit(0);
+})();

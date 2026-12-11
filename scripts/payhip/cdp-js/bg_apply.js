@@ -1,0 +1,21 @@
+const {connect,openBuilder,sleep}=require('./lib.js');
+(async()=>{
+ const p=await connect();await openBuilder(p);await sleep(2000);
+ await p.ev(`(()=>{const s=[...document.querySelectorAll('.js-section')].find(e=>/Prompt packs/.test(e.innerText));s.click();return 1})()`);
+ await sleep(3500);
+ await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a,div,span')].filter(e=>(e.innerText||'').trim()==='Background'&&e.offsetParent!==null);b[b.length-1].click();return 1})()`);
+ await sleep(2000);
+ await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a,div,span')].filter(e=>/^Replace$/.test((e.innerText||'').trim())&&e.offsetParent!==null);b[b.length-1].click();return 1})()`);
+ await sleep(3000);
+ const pick=await p.ev(`(()=>{const imgs=[...document.querySelectorAll('.media-panel-library img')].filter(i=>/s3\\.amazonaws/.test(i.src));if(!imgs.length)return 'noimg';imgs[imgs.length-1].click();return imgs.length})()`);
+ console.log('imgs',pick);await sleep(3000);
+ const btn=await p.ev(`(()=>{const r=e=>{const b=e.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)]};
+   const bs=[...document.querySelectorAll('button,a')].filter(e=>/apply|use|choose/i.test((e.innerText||'').trim())&&e.offsetParent!==null).map(e=>({t:(e.innerText||'').trim().slice(0,20),r:r(e)}));
+   return JSON.stringify(bs)})()`);
+ console.log(btn);
+ const click=await p.ev(`(()=>{const b=[...document.querySelectorAll('button,a')].filter(e=>/^Apply Changes$/i.test((e.innerText||'').trim())&&e.offsetParent!==null);const vis=b.filter(e=>e.getBoundingClientRect().width>0);if(!vis.length)return 'no';const best=vis[0];best.click();return JSON.stringify(best.getBoundingClientRect())})()`);
+ console.log('apply',click);await sleep(3000);
+ const bg=await p.ev(`(()=>{const f=document.querySelector('.preview-iframe');try{const w=[...f.contentDocument.querySelectorAll('.js-section-wrapper')].find(e=>/Prompt packs/.test(e.innerText));const im=w.querySelector('img.js-section-background-image');return im?im.src:'noimg'}catch(e){return 'ERR'}})()`);
+ console.log('bg',bg);
+ p.save('bga',bg);await p.shot('bga');process.exit(0);
+})();

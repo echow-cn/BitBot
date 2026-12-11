@@ -1,0 +1,52 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{
+ const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/builder/public'),{method:'PUT'})).json();
+ await sleep(32000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{try{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result&&r.result.result!==undefined?r.result.result.value:'UNDEF'}catch(e){return 'EX:'+e.message}};
+ const clickAt=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});await sleep(150);await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await sleep(80);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});};
+ const typeAt=async(o,text)=>{await clickAt(o.x,o.y);await sleep(600);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',modifiers:2,key:'a',code:'KeyA',windowsVirtualKeyCode:65});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',modifiers:2,key:'a',code:'KeyA',windowsVirtualKeyCode:65});
+  await sleep(350);await send('Input.insertText',{text});await sleep(1000);
+  await ev("(function(){if(document.activeElement)document.activeElement.blur();return 1})()");await sleep(1200);return 'ok'};
+ const openSec=async(kw)=>{const o=await ev(`(function(){var s=[...document.querySelectorAll('.section.js-section')].find(function(e){return new RegExp(${JSON.stringify(kw)}).test(e.innerText||'')});if(!s)return 'null';s.scrollIntoView({block:'center'});var r=s.getBoundingClientRect();return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+Math.min(140,r.height/3))})})()`);
+  if(!o||o==='null')return 'NOSEC';await sleep(1800);const b=JSON.parse(o);await clickAt(b.x,b.y);await sleep(9500);return 'ok'};
+ const panel=async()=>await ev("[].map.call(document.querySelectorAll('input[type=text]'),function(i){var r=i.getBoundingClientRect();if(r.width<100)return null;return String(i.value).replace(/\\s+/g,' ').slice(0,40)}).filter(function(v){return v!==null}).join(' ~ ')");
+ const ql=async()=>await ev("String((document.querySelector('div.ql-editor')||{}).innerText||'').replace(/\\s+/g,' ').slice(0,55)");
+ const rectN=async(n)=>JSON.parse(await ev(`(function(){var a=[...document.querySelectorAll('input[type=text]')].filter(function(i){return i.getBoundingClientRect().width>100});var i=a[${n}];if(!i)return 'null';var r=i.getBoundingClientRect();return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)})})()`));
+ const apply=async()=>{const r=await ev("(function(){var e=[...document.querySelectorAll('button,a,div')].find(function(x){return /^\\s*Apply Changes\\s*$/.test(x.innerText||'')&&x.getBoundingClientRect().width>0});if(!e)return 'NO';e.click();return 'ok'})()");await sleep(7000);return r};
+ await ev("(function(){var m=document.querySelector('.modal.fade');if(m&&m.getBoundingClientRect().width>0){var b=[...m.querySelectorAll('button,a')].find(function(x){return /Continue editing/i.test(x.innerText)});if(b)b.click()}return 1})()");
+ await sleep(5000);
+ // HERO
+ console.log('O1='+await openSec('USB-C|Prompt packs'));
+ console.log('P1='+await panel());
+ const i0=await rectN(0), i1=await rectN(1), i2=await rectN(2);
+ console.log('H1='+(i0?await typeAt(i0,'Prompt packs that ship real commercial work'):'N0'));
+ console.log('CTA='+(i1?await typeAt(i1,'Get the free pack'):'N1'));
+ console.log('LNK='+(i2?await typeAt(i2,'https://payhip.com/b/JzTcD'):'N2'));
+ console.log('P1B='+await panel()+' | QL='+await ql());
+ console.log('A1='+await apply());
+ // ABOUT
+ console.log('O2='+await openSec('Wee Store ·|Everyday Tech|Digital Assets'));
+ console.log('P2='+await panel()+' | QL='+await ql());
+ const a0=await rectN(0);
+ if(a0&&/Wee Store|Everyday|Digital Assets/.test(await panel())){console.log('ABT='+await typeAt(a0,'Wee Store · Digital Assets for E-commerce'));
+  const o=JSON.parse(await ev("(function(){var e=document.querySelector('div.ql-editor');var r=e.getBoundingClientRect();return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+20)})})()"));
+  console.log('ABB='+await typeAt(o,'I am a working e-commerce art director shipping product visuals, ad creatives and short-form video for DTC brands every week. Every pack here is the exact prompt set I use on client work — copy-paste ready, no filler and no theory.'));
+  console.log('P2B='+await panel()+' | QL2='+await ql());
+  console.log('A2='+await apply());}else console.log('ABORT_ABOUT');
+ // GALLERY
+ console.log('O3='+await openSec('Real-world power setups|Inside the pack'));
+ console.log('P3='+await panel());
+ const g0=await rectN(0);
+ if(g0&&/Real-world|Inside the pack/.test(await panel())){console.log('GT='+await typeAt(g0,'Inside the pack: prompt cards, not filler'));
+  console.log('P3B='+await panel());console.log('A3='+await apply());}else console.log('ABORT_GAL');
+ console.log('SAVE='+await ev("(function(){var b=document.querySelector('.js-save-button');if(!b)return 'NO';b.click();return 'ok'})()"));
+ await sleep(13000);
+ console.log('PUB='+await ev("(function(){var b=document.querySelector('.js-publish-button');if(!b)return 'NO';b.click();return 'ok'})()"));
+ await sleep(14000);
+ console.log('M='+await ev("(function(){var m=[...document.querySelectorAll('.modal')].filter(function(x){return x.getBoundingClientRect().width>200});return m.length?m[0].innerText.replace(/\\s+/g,' ').slice(0,50):'none'})()"));
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0)})();

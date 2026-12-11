@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const fs=require('fs');const BASE='http://127.0.0.1:9222';
+(async()=>{const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/WeeStore?g='+Date.now()),{method:'PUT'})).json();await sleep(13000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ await send('Page.enable');
+ console.log('H '+await ev(`(()=>{const h=[...document.querySelectorAll('div,span,h1,h2,h3,h4')].find(e=>/Inside the pack/i.test(e.innerText));if(!h)return 'NO';window.scrollTo(0,h.getBoundingClientRect().top+window.scrollY-140);return 'ok'})()`));
+ await sleep(7000);
+ const r=await send('Page.captureScreenshot',{format:'jpeg',quality:75});fs.writeFileSync('C:/Users/We/assets/gw2.jpg',Buffer.from(r.result.data,'base64'));
+ console.log('SHOT');await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0)})();

@@ -1,0 +1,1 @@
+(()=>JSON.stringify({t:document.title,secs:[...document.querySelectorAll('.js-section')].map(e=>(e.innerText||'').replace(/\s+/g,' ').slice(0,24)),body:document.body.innerText.replace(/\s+/g,' ').slice(0,100)}))()

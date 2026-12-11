@@ -1,0 +1,12 @@
+const {get}=require('./cdp.js');
+(async()=>{const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));
+ const t=l.find(x=>x.type==='page'&&/builder/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0;const pend={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&pend[d.id]){pend[d.id](d.result||d.error);delete pend[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,p={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:m,params:p}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});if(r.exceptionDetails)return 'EXC '+r.exceptionDetails.text; return r.result&&r.result.value};
+ console.log(await ev(`(()=>{const b=[...document.querySelectorAll('button.dropdown-toggle')].find(e=>e.offsetParent&&/Primary|Secondary/i.test(e.innerText));if(!b)return 'nf';b.click();return 'clicked '+b.innerText.trim()})()`));
+ await new Promise(r=>setTimeout(r,2000));
+ console.log(await ev(`(()=>{const m=[...document.querySelectorAll('.dropdown-menu,ul')].filter(e=>e.offsetParent).map(e=>(e.innerText||'').replace(/\\s+/g,'|').slice(0,200));return JSON.stringify(m.filter(x=>/Primary|Secondary|Dark|Light/.test(x)).slice(0,6))})()`));
+ ws.close();})();

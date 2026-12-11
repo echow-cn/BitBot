@@ -1,0 +1,10 @@
+const {get}=require('./cdp.js');
+(async()=>{const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));
+ const t=l.find(x=>x.type==='page'&&/product\/edit/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0;const pend={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&pend[d.id]){pend[d.id](d.result||d.error);delete pend[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,p={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:m,params:p}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});if(r.exceptionDetails)return 'EXC '+r.exceptionDetails.text; return r.result&&r.result.value};
+ console.log(await ev(`(()=>{const box=document.querySelector('#upload_product_images_box');const items=[...box.querySelectorAll('[class*=item],[class*=thumb],[class*=image]')];const out=[];box.querySelectorAll('div').forEach(d=>{const im=d.querySelector(':scope > img');if(im)out.push({cls:(d.className||'').slice(0,40),src:(im.currentSrc||im.src).slice(-30),btns:[...d.querySelectorAll('a,button,span')].map(b=>(b.className||'').slice(0,30)).slice(0,4)})});return JSON.stringify(out.slice(0,6))})()`));
+ ws.close();})();

@@ -1,0 +1,12 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ const key=async(k,code,vk)=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:k,code:code,windowsVirtualKeyCode:vk});await send('Input.dispatchKeyEvent',{type:'keyUp',key:k,code:code,windowsVirtualKeyCode:vk})};
+ const r=JSON.parse(await ev(`(()=>{const i=document.querySelector('.url-picker-input');i.scrollIntoView({block:'center'});i.focus();const b=i.getBoundingClientRect();return JSON.stringify({x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)})})()`));
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});
+ await sleep(800);await send('Input.insertText',{text:'collection/all'});await sleep(3000);
+ console.log('SUG '+await ev(`(()=>{const c=document.querySelector('.navigation-menu-picker-segment');return JSON.stringify([...c.querySelectorAll('li,a,div[ng-click],div[ng-repeat]')].filter(e=>e.getBoundingClientRect().height>0&&e.innerText.trim()).map(e=>[e.tagName,e.className.slice(0,26),e.innerText.trim().replace(/\\s+/g,' ').slice(0,40),Math.round(e.getBoundingClientRect().top)]).slice(0,14))})()`));
+ console.log('SEG '+await ev(`document.querySelector('.navigation-menu-picker-segment').innerText.replace(/\\s+/g,' ').slice(0,400)`));
+ ws.close();process.exit(0)})();

@@ -1,0 +1,25 @@
+id,scene,prompt,resolution,steps,cfg,sampler / scheduler
+hero-bottle,hero,"matte ceramic bottle on stone plinth, single softbox, charcoal seamless",1024x1024,30,6.5,dpmpp_2m / karras
+hero-cosmetics,hero,"glass serum bottle with dropper, wet stone slab, cool rim light",1024x1024,30,6.5,dpmpp_2m / karras
+hero-bag,hero,"leather weekender on warm concrete, side window light, long shadow",1024x1280,32,6.0,dpmpp_2m / karras
+hero-sneaker,hero,"single sneaker floating above sand, hard shadow, gradient backdrop",1024x1024,28,6.0,dpmpp_2m / karras
+hero-watch,hero,"stainless watch on black acrylic, macro 100mm, specular highlights",1024x1024,34,7.0,dpmpp_sde / karras
+hero-coffee,hero,"bag of coffee beans, burlap, morning light through window blinds",1152x896,30,6.5,dpmpp_2m / karras
+flatlay-skincare,flatlay,"top-down flatlay of three skincare tubes on linen, soft daylight",1024x1024,30,6.5,dpmpp_2m / karras
+flatlay-tech,flatlay,"overhead desk setup with earbuds case and notebook, muted palette",1024x1024,30,6.5,dpmpp_2m / karras
+lifestyle-kitchen,lifestyle,"ceramic mug in use, hand blurred in motion, warm morning kitchen",1152x896,32,6.5,dpmpp_2m / karras
+lifestyle-outdoor,lifestyle,"insulated bottle on granite rock, mountain bokeh background",1024x1280,32,6.0,dpmpp_2m / karras
+detail-texture,detail,"macro of woven fabric label, raking light, visible threads",1024x1024,26,6.0,dpmpp_2m / karras
+detail-stitch,detail,"macro stitching on leather seam, warm 45 degree light",1024x1024,26,6.0,dpmpp_2m / karras
+ad-negative-space,ad,"product bottom third, generous dark negative space for headline",1024x1024,30,6.5,dpmpp_2m / karras
+ad-center-stage,ad,"product centered, symmetric studio set, colour block background",1024x1024,30,6.5,dpmpp_2m / karras
+ad-duo,ad,"two products side by side, one hero one shadow copy",1152x896,30,6.5,dpmpp_2m / karras
+bg-travertine,bg,"travertine podium, warm afternoon light, soft shadows",1024x1024,28,6.0,dpmpp_2m / karras
+bg-gradient,bg,"seamless studio gradient, charcoal to warm grey, no props",1024x1024,24,5.5,dpmpp_2m / karras
+bg-outdoor,bg,"sunlit stone wall background, shallow depth of field",1024x1024,26,6.0,dpmpp_2m / karras
+meta-amazon,meta,"white background, product centred with 8% margin, pure e-commerce",1024x1024,30,6.5,dpmpp_2m / karras
+meta-marketplace,meta,"light grey seamless, soft contact shadow, no props",1024x1024,28,6.0,dpmpp_2m / karras
+seasonal-holiday,seasonal,"product with pine branches and brass accents, warm bokeh",1024x1024,32,6.5,dpmpp_2m / karras
+seasonal-summer,seasonal,"product on wet sand, harsh sun, splash of water droplets",1024x1024,32,6.5,dpmpp_2m / karras
+ugc-style,ugc,"phone-camera look, slightly imperfect framing, natural window light",896x1152,28,6.0,dpmpp_2m / karras
+editorial-mono,editorial,"single product, black and white, hard single source light",1024x1280,34,7.0,dpmpp_2m / karras

@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const list=await (await fetch(BASE+'/json/list')).json();const t=list.find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Edit Navigation Link/i.test(x.innerText)&&x.getBoundingClientRect().width>0);if(b)b.click();return 1})()`);
+ await sleep(5000);
+ console.log('PANEL '+await ev(`(()=>{const p=document.querySelector('.navigation-menu-panel');return p?(p.innerText||'').replace(/\\s+/g,' ').slice(0,300):'NONE'})()`));
+ console.log('ITEMS '+await ev(`JSON.stringify([...document.querySelectorAll('.navigation-menu-panel input,.navigation-menu-panel button,.navigation-menu-panel a,.navigation-menu-panel select')].map(e=>e.tagName+':'+(e.value||e.innerText||'').trim().slice(0,24)+'@'+Math.round(e.getBoundingClientRect().left)).slice(0,25))`));
+ ws.close();process.exit(0)})();

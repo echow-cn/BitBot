@@ -1,0 +1,1 @@
+JSON.stringify({t:document.title,u:location.href,ifs:document.querySelectorAll("iframe").length,txt:document.body.innerText.replace(/\n+/g," | ").slice(0,150)})

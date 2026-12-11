@@ -1,0 +1,4 @@
+JSON.stringify({
+ cards:[...document.querySelectorAll('.product-list .product, .products .product, [class*=product-item]')].slice(0,8).map(e=>{const i=e.querySelector('img');const r=i?i.getBoundingClientRect():null;return {t:(e.innerText||'').trim().slice(0,18),nw:i?i.naturalWidth:0,nh:i?i.naturalHeight:0,w:r?Math.round(r.width):0,h:r?Math.round(r.height):0,src:i?i.src.slice(-16):''}}),
+ gal:[...document.querySelectorAll('.page-section-gallery img, [class*=gallery] img')].slice(0,6).map(i=>{const r=i.getBoundingClientRect();return {nw:i.naturalWidth,nh:i.naturalHeight,w:Math.round(r.width),h:Math.round(r.height),src:i.src.slice(-16)}})
+})

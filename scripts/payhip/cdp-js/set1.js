@@ -1,0 +1,12 @@
+const {get}=require('./cdp.js');
+(async()=>{const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));
+ const t=l.find(x=>x.type==='page'&&/payhip\.com/.test(x.url)&&!/builder/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0;const pend={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&pend[d.id]){pend[d.id](d.result||d.error);delete pend[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,p={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:m,params:p}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});if(r.exceptionDetails)return 'EXC '+r.exceptionDetails.text; return r.result&&r.result.value};
+ await send('Page.navigate',{url:'https://payhip.com/settings'});await new Promise(r=>setTimeout(r,7000));
+ console.log(await ev(`JSON.stringify([...document.querySelectorAll('a')].map(a=>a.getAttribute('href')).filter(h=>h&&/settings|design|style|appearance|brand/i.test(h)).slice(0,20))`));
+ console.log(await ev(`document.body.innerText.replace(/\\s+/g,' ').slice(0,300)`));
+ ws.close();})();

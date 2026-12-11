@@ -1,0 +1,12 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ const clk=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:Math.round(x),y:Math.round(y)});await sleep(120);await send('Input.dispatchMouseEvent',{type:'mousePressed',x:Math.round(x),y:Math.round(y),button:'left',clickCount:1});await sleep(60);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:Math.round(x),y:Math.round(y),button:'left',clickCount:1})};
+ const rc=async js=>JSON.parse(await ev(`(()=>{const e=${js};if(!e)return 'null';const r=e.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`)||'null');
+ await ev(`(()=>{const a=document.querySelector('.js-horizontal-tab-link[data-horizontal-tab-id="horizontal-tab-navigation-menu"]');if(a)a.click();return 1})()`);await sleep(2500);
+ const b=await rc(`[...document.querySelectorAll('button')].find(x=>/Edit Navigation Links/i.test(x.innerText)&&x.getBoundingClientRect().width>0)`);console.log('BTN '+JSON.stringify(b));if(b){await clk(b.x,b.y);await sleep(3500)}
+ console.log('MODAL '+await ev(`(()=>{const m=[...document.querySelectorAll('.modal')].filter(x=>{const r=x.getBoundingClientRect();return r.width>100&&r.height>100&&parseFloat(getComputedStyle(x).opacity)>0.5});if(!m.length)return 'NO';const z=m[m.length-1];return JSON.stringify({t:z.innerText.replace(/\\s+/g,' ').slice(0,300),h:z.outerHTML.length})})()`));
+ console.log('IT '+await ev(`JSON.stringify([...document.querySelectorAll('.js-navigation-menu-item,.nav-item,[data-navigation-menu-item],.modal .list-group-item')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const r=e.getBoundingClientRect();return [e.className.slice(0,34),e.innerText.trim().slice(0,20),Math.round(r.left),Math.round(r.top)]}))`));
+ ws.close();process.exit(0)})();

@@ -13,6 +13,14 @@ __pycache__/
 *.pyc
 vendor/
 
-# 二维码/截图等临时产物
+# 大体积商品素材与交付包：仅本机保留，不进 Git
+assets/products/video-assets/
+assets/payhip/kit/dist/
+*.mp4
+*.mov
+*.zip
+
+# 截图等临时产物（文档与营销图除外）
 *.png
 !docs/**/*.png
+!assets/marketing/*.png

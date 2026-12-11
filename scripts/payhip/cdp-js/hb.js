@@ -1,0 +1,1 @@
+(()=>JSON.stringify({u:location.href,t:document.title,a:[...document.querySelectorAll('a')].filter(x=>/packs|free pack/i.test(x.innerText)).map(x=>x.innerText.trim()+' -> '+x.getAttribute('href'))}))()

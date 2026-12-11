@@ -1,0 +1,1 @@
+JSON.stringify([...document.querySelectorAll('input,select,textarea')].filter(e=>{const q=e.getBoundingClientRect();return q.left>=0&&q.left<420&&q.top>40}).map(e=>{const q=e.getBoundingClientRect();return [''+e.tagName,e.type||'',(e.name||'').slice(0,22),(e.value||'').slice(0,34),(e.placeholder||'').slice(0,22),q.top|0,q.width|0]}).slice(0,16))

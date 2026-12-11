@@ -1,0 +1,12 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ console.log('URL '+await ev('location.href'));
+ console.log('MV '+await ev(`(()=>{const m=document.querySelector('.modal.fade');if(m&&m.getBoundingClientRect().width>0){const b=[...m.querySelectorAll('button,a')].map(x=>x.innerText.trim());return JSON.stringify({txt:m.innerText.slice(0,60),btns:b})}return 'none'})()`));
+ await ev(`(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/Continue editing/i.test(x.innerText));if(b)b.click();return 1})()`);await sleep(3000);
+ await ev('location.reload()');await sleep(22000);
+ await ev(`(()=>{const s=[...document.querySelectorAll('.section.js-section')].find(e=>/Inside the pack/.test(e.innerText));if(s)s.querySelector('.inner-wrapper').click();return 1})()`);await sleep(5000);
+ console.log('SEL '+await ev(`JSON.stringify([...document.querySelectorAll('select')].filter(s=>s.getBoundingClientRect().width>0).map(s=>s.value))`));
+ ws.close();process.exit(0)})();

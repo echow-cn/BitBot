@@ -1,0 +1,2 @@
+(()=>{const w=document.querySelector('.js-url-picker-component');const p=document.querySelector('.js-url-picker-popover');
+ return JSON.stringify({c:document.querySelectorAll('.js-url-picker-component').length,ptxt:p?p.innerText.replace(/\s+/g,' ').slice(0,250):'nopop',imgs:document.querySelectorAll('.js-url-picker-popover img').length,body:document.body.innerText.replace(/\s+/g,' ').slice(-200)})})()

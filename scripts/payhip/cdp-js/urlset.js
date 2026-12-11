@@ -1,0 +1,12 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:'ERR:'+(r&&r.exceptionDetails&&r.exceptionDetails.text)+''};
+ console.log('PRE '+await ev(`(()=>{const i=document.querySelector('.url-picker-input');const b=i.getBoundingClientRect();return JSON.stringify({b:[Math.round(b.left),Math.round(b.top),Math.round(b.width)],vis:getComputedStyle(i).display,ph:i.placeholder})})()`));
+ console.log('SET '+await ev(`(()=>{const i=document.querySelector('.url-picker-input');const u='https://payhip.com/WeeStore/collection/all';const \$=window.jQuery;\$(i).val(u);['input','keyup','change','paste','blur'].forEach(t=>i.dispatchEvent(new Event(t,{bubbles:true})));return i.value})()`));
+ await sleep(2500);
+ console.log('V '+await ev(`document.querySelector('.url-picker-input').value`));
+ console.log('CHIP '+await ev(`(()=>{const e=document.querySelector('.js-edit-mode');return e?e.innerText.replace(/\\s+/g,' ').slice(0,250):'NO'})()`));
+ console.log('LI '+await ev(`JSON.stringify([...document.querySelectorAll('.js-edit-mode *')].filter(d=>d.getBoundingClientRect().height>15&&d.children.length<=2&&d.innerText.trim()).map(d=>[d.tagName,d.className.slice(0,26),d.innerText.trim().replace(/\\s+/g,' ').slice(0,38)]).slice(0,20))`));
+ ws.close();process.exit(0)})();

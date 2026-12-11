@@ -1,0 +1,166 @@
+{
+  "name": "03 - Free lead follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Free product opt-in flow.\nPayhip free checkout still fires the same webhook,\nso this reuses /webhook/payhip-order with a different path.",
+        "height": 260,
+        "width": 420,
+        "color": 3
+      },
+      "id": "ea8336b071a4411d90",
+      "name": "Note d7ea",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "path": "payhip-lead",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "c8bd0a797217421b9c",
+      "name": "Lead webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body ?? $json;\nconst email = (b.email || '').trim().toLowerCase();\nif (!email) return [];\nreturn [{ json: { email, product: b.product_name || 'lead-magnet', ts: Date.now() } }];"
+      },
+      "id": "0232c18457344726b9",
+      "name": "Normalise lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "product": "={{ $json.product }}",
+            "ts": "={{ $json.ts }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "f2d7e1c5aab94a9f8d",
+      "name": "Store lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "days",
+        "webhookId": "679ebe54cd23476e99"
+      },
+      "id": "7c372a0b2c4846bf80",
+      "name": "Wait 1 day",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "REPLACE@yourdomain.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "The one prompt that pays for itself",
+        "emailFormat": "html",
+        "html": "<p>Yesterday you grabbed the pack. Here is the fastest way to turn it into a deliverable:</p><ol><li>Pick one prompt</li><li>Run it on a product photo</li><li>Ship it to your store today</li></ol><p>Reply with the output and I will review it personally.</p>",
+        "options": {}
+      },
+      "id": "a9c169dde10f45f7a3",
+      "name": "Day 2 email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Lead webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalise lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise lead": {
+      "main": [
+        [
+          {
+            "node": "Store lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store lead": {
+      "main": [
+        [
+          {
+            "node": "Wait 1 day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 day": {
+      "main": [
+        [
+          {
+            "node": "Day 2 email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

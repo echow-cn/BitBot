@@ -1,0 +1,26 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BASE=process.env.CDPBASE||'http://127.0.0.1:9222';
+(async()=>{
+ const nt=await (await fetch(BASE+'/json/new?'+encodeURIComponent('https://payhip.com/builder/public'),{method:'PUT'})).json();
+ await sleep(15000);
+ const ws=new WebSocket(nt.webSocketDebuggerUrl);let id=0,p={};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);
+ const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});return r&&r.result?r.result.value:null};
+ const dbl=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:Math.round(x),y:Math.round(y)});await sleep(300);for(const c of[1,2]){await send('Input.dispatchMouseEvent',{type:'mousePressed',x:Math.round(x),y:Math.round(y),button:'left',clickCount:c});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:Math.round(x),y:Math.round(y),button:'left',clickCount:c});await sleep(120);}};
+ await ev(`(()=>{const s=[...document.querySelectorAll('.js-section')].find(e=>/Inside the pack/i.test(e.innerText));s&&s.click()})()`);
+ await sleep(3000);
+ await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];const c=g.querySelector('.js-panel-collapse');if(c&&!c.className.includes('in'))g.querySelector('.js-panel-heading').click()})()`);
+ await sleep(1000);
+ console.log('thumbbefore '+await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];const im=g.querySelector('img');return im?im.src.split('/').pop():'-'})()`));
+ await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];const b=[...g.querySelectorAll('button,a')].find(e=>(e.innerText||'').trim()==='Replace');b&&b.click()})()`);
+ await sleep(4500);
+ const pos=JSON.parse(await ev(`(()=>{const im=[...document.querySelectorAll('.media-panel-library img')];const t=im[im.length-1];t.scrollIntoView({block:'center'});const r=t.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2,src:t.src.split('/').pop()})})()`));
+ console.log('target '+pos.src);
+ await dbl(pos.x,pos.y);
+ await sleep(3000);
+ console.log('panel '+await ev(`(()=>{const p=document.querySelector('.media-panel-library');return p?p.className.includes('active'):'gone'})()`));
+ console.log('thumbafter '+await ev(`(()=>{const g=document.querySelectorAll('.js-group-item')[0];const im=g.querySelector('img');return im?im.src.split('/').pop():'-'})()`));
+ await fetch(BASE+'/json/close/'+nt.id);ws.close();process.exit(0);
+})();

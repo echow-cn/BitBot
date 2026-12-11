@@ -1,0 +1,11 @@
+SDXL LoRA 模型包 | 售价 12 USD | 交付方式：Payhip 自动下载
+
+loras/product_photography_v1.safetensors   产品摄影质感
+loras/film_grain_v1.safetensors            胶片颗粒
+loras/cyber_neon_v1.safetensors            赛博霓虹
+loras/minimal_white_v1.safetensors         极简留白
+docs/触发词与推荐参数.md                   每个 LoRA 的 trigger word / weight 区间
+docs/训练信息.md                           base model、数据集规模、步数
+samples/                                  每模型 4 张示例（含参数）
+
+打包：zip -r sdxl-lora_v1.0.zip . -x '*.DS_Store'

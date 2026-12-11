@@ -1,0 +1,12 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:'ERR'};
+ const r=JSON.parse(await ev(`(()=>{const i=document.querySelector('.url-picker-input');i.scrollIntoView({block:'center'});const b=i.getBoundingClientRect();return JSON.stringify({x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)})})()`));
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});
+ await sleep(1200);
+ await send('Input.insertText',{text:'https://payhip.com/WeeStore/collection/all'});await sleep(3500);
+ console.log('BODYV '+await ev(`JSON.stringify([...document.querySelectorAll('div,ul,li,a,button')].filter(d=>{const s=getComputedStyle(d);const b=d.getBoundingClientRect();return b.width>100&&b.height>25&&s.display!=='none'&&s.visibility!=='hidden'&&b.top>100&&b.top<520&&b.left<420&&b.left>-50&&/collection|all product|link/i.test(d.innerText)&&d.children.length<6}).slice(0,12).map(d=>[d.tagName,d.className.slice(0,40),d.innerText.replace(/\\s+/g,' ').slice(0,50),Math.round(d.getBoundingClientRect().top)]))`));
+ console.log('VAL '+await ev(`document.querySelector('.url-picker-input').value`));
+ ws.close();process.exit(0)})();

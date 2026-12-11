@@ -1,0 +1,14 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:'ERR'};
+ const clk=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});await sleep(90);await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await sleep(50);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})};
+ console.log('AP '+await ev(`(()=>{const b=[...document.querySelectorAll('button')].filter(x=>/Apply Changes/.test(x.innerText)).find(x=>x.getBoundingClientRect().width>0);if(!b)return 'NO';b.click();return 'ok'})()`));
+ await sleep(2500);
+ console.log('PUBNOW '+await ev(`(()=>{const b=[...document.querySelectorAll('.js-publish-button')][0];return JSON.stringify({dis:b.disabled,txt:b.innerText.trim()})})()`));
+ await ev(`(()=>{const b=document.querySelector('.js-publish-button');b.click();return 1})()`);
+ await sleep(4000);
+ console.log('DLG '+await ev(`(()=>{const m=[...document.querySelectorAll('.modal')].filter(x=>x.getBoundingClientRect().width>200);return m.map(z=>z.innerText.replace(/\\s+/g,' ').slice(0,220)).join(' ### ')||'NODLG'})()`));
+ console.log('BTN '+await ev(`JSON.stringify([...document.querySelectorAll('.modal button')].filter(b=>b.getBoundingClientRect().width>0).map(b=>[b.innerText.trim().slice(0,22),b.className.slice(0,30)]))`));
+ ws.close();process.exit(0)})();

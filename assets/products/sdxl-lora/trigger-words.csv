@@ -1,0 +1,5 @@
+trigger,style name,what it locks,recommended weight,prompt template
+pm_style,Product & Mood,"matte textures, warm concrete, single hard source light",0.75 - 0.9,"hero shot of {product}, pm_style, warm concrete, single source light"
+pm_soft,Soft Studio,"large diffused source, low contrast, pastel seamless",0.7 - 0.85,"ad visual of {product}, pm_soft, pastel seamless backdrop"
+pm_editorial,Editorial Mono,"black and white, hard shadow, high micro contrast",0.8 - 0.95,"editorial still life, {product}, pm_editorial, hard shadow"
+pm_seasonal,Seasonal Warmth,"amber light, brass props, winter styling",0.65 - 0.8,"seasonal campaign, {product}, pm_seasonal, amber light"

@@ -1,0 +1,10 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const BASE='http://127.0.0.1:9222';
+(async()=>{const t=(await (await fetch(BASE+'/json/list')).json()).find(z=>z.type==='page'&&/builder\/public/.test(z.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&p[d.id]){p[d.id](d.result);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ const ev=async z=>{const r=await send('Runtime.evaluate',{expression:z,returnByValue:true});return r&&r.result?r.result.value:null};
+ await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Edit Navigation Links/i.test(x.innerText));if(!b)return 'NO';b.scrollIntoView();b.click();return 'ok'})()`);
+ await sleep(4000);
+ console.log('MODAL '+await ev(`(()=>{const m=[...document.querySelectorAll('.modal')].filter(x=>{const r=x.getBoundingClientRect();return r.width>150&&r.height>150});if(!m.length)return 'NO';const z=m[m.length-1];return JSON.stringify({cls:z.className,t:z.innerText.replace(/\\s+/g,' ').slice(0,400)})})()`));
+ console.log('B '+await ev(`JSON.stringify([...document.querySelectorAll('button')].filter(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.top>100}).map(b=>[b.className.slice(0,40),b.innerText.trim().slice(0,22),Math.round(b.getBoundingClientRect().left),Math.round(b.getBoundingClientRect().top)]).slice(0,30))`));
+ ws.close();process.exit(0)})();

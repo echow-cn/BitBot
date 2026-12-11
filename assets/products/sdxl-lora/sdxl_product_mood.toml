@@ -1,0 +1,48 @@
+# kohya_ss SDXL LoRA training config
+# Save as config/sdxl_product_mood.toml and run:
+# accelerate launch sdxl_train_network.py --config_file config/sdxl_product_mood.toml
+
+[model]
+pretrained_model_name_or_path = "/models/sd_xl_base_1.0.safetensors"
+vae = "/models/sdxl_vae.safetensors"
+
+[dataset]
+train_data_dir = "/datasets/product_mood/train"
+resolution = "1024,1024"
+enable_bucket = true
+min_bucket_reso = 768
+max_bucket_reso = 1344
+bucket_reso_steps = 64
+caption_extension = ".txt"
+
+[training]
+output_dir = "/output/product_mood"
+output_name = "product_mood_sdxl"
+save_model_as = "safetensors"
+network_module = "networks.lora"
+network_dim = 32
+network_alpha = 16
+learning_rate = 1e-4
+text_encoder_lr = 5e-5
+unet_lr = 1e-4
+lr_scheduler = "cosine"
+lr_warmup_steps = 100
+max_train_steps = 2000
+train_batch_size = 2
+gradient_accumulation_steps = 2
+mixed_precision = "bf16"
+save_precision = "bf16"
+optimizer_type = "AdamW8bit"
+noise_offset = 0.02
+min_snr_gamma = 5
+seed = 42
+shuffle_caption = false
+keep_tokens = 1
+caption_dropout_rate = 0.05
+cache_latents = true
+gradient_checkpointing = true
+xformers = true
+save_every_n_steps = 500
+sample_every_n_steps = 500
+sample_prompts = "/datasets/product_mood/sample_prompts.txt"
+sample_sampler = "dpmpp_2m"

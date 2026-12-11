@@ -1,0 +1,10 @@
+const BASE='http://127.0.0.1:9222';
+(async()=>{const list=await (await fetch(BASE+'/json/list')).json();const t=list.find(x=>x.type==='page'&&/builder\/public/.test(x.url));
+ const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0,p={},ctx=[];
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.method==='Runtime.executionContextCreated')ctx.push(d.params.context.id);if(d.id&&p[d.id]){p[d.id](d);delete p[d.id]}};
+ await new Promise(r=>ws.onopen=r);const send=(m,ar={})=>new Promise(r=>{const i=++id;p[i]=r;ws.send(JSON.stringify({id:i,method:m,params:ar}))});
+ await send('Runtime.enable');await new Promise(r=>setTimeout(r,1500));
+ const c=ctx[ctx.length-1];
+ const r=await send('Runtime.evaluate',{contextId:c,expression:`JSON.stringify({b:document.body.innerText.replace(/\\s+/g,' ').slice(0,600),sel:[...document.querySelectorAll('select')].map(s=>{const r=s.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),v:s.value,o:[...s.options].map(o=>o.value)}})})`,returnByValue:true});
+ console.log('X '+(r.result&&r.result.result?r.result.result.value:'ERR'));
+ ws.close();process.exit(0)})();

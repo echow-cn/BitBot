@@ -1,0 +1,254 @@
+{
+  "name": "01 - Daily content publishing",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "STEP 1 - Pick 3 sources you already read.\nKeep the RSS node pointed at a single feed;\nduplicate the feed node for more sources.",
+        "height": 260,
+        "width": 420,
+        "color": 3
+      },
+      "id": "a4170cab3716467690",
+      "name": "Note 4364",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 2 - The LLM call rewrites one article into a\nhook + 3 bullets + CTA. Prompt is inside the node;\nedit tone in one place only.",
+        "height": 260,
+        "width": 420,
+        "color": 3
+      },
+      "id": "0c946ab319cc4797a5",
+      "name": "Note 38ca",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 3 - Publishing targets.\nEach HTTP node posts to a Buffer/Typefully/webhook endpoint.\nDisable the platforms you do not use.",
+        "height": 260,
+        "width": 420,
+        "color": 3
+      },
+      "id": "9f453f254c034ca5b9",
+      "name": "Note d65d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "7b8ed5d4f94440a3ae",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://example.com/feed.xml",
+        "options": {}
+      },
+      "id": "12c35ad51a4c4422a6",
+      "name": "Pull source feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "limit",
+        "maxItems": 1,
+        "options": {}
+      },
+      "id": "a586fa0c74c540b696",
+      "name": "Keep newest item",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.7, messages: [ { role: 'system', content: 'You are a senior e-commerce copywriter. Return strict JSON: {\"hook\":\"\",\"bullets\":[\"\",\"\",\"\"],\"cta\":\"\"}. Max 18 words for the hook. No emojis, no hashtags.' }, { role: 'user', content: $json.title + '\\n\\n' + ($json.contentSnippet || '') } ] }) }}",
+        "options": {}
+      },
+      "id": "c2f30f66e53b43e099",
+      "name": "Rewrite with LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "HTTP Request node below uses a vendor-neutral URL.\nReplace with your LLM endpoint (OpenAI / OpenRouter / DeepSeek) and put the key in the\n'LLM API' Header Auth credential.\nNever hardcode keys inside the node.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.choices?.[0]?.message?.content ?? '{}';\nlet out;\ntry { out = JSON.parse(raw.replace(/```json|```/g, '').trim()); }\ncatch (e) { out = { hook: $json.title, bullets: [], cta: '' }; }\nreturn [{ json: { hook: out.hook, bullets: out.bullets || [], cta: out.cta,\n  text: [out.hook, ...(out.bullets || []).map(b => '• ' + b), out.cta].filter(Boolean).join('\\n'),\n  source: $('Pull source feed').first().json.link } }];"
+      },
+      "id": "88c44904a409483196",
+      "name": "Parse caption",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.bufferapp.com/1/updates/create.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.text + '\\n' + $json.source }}"
+            },
+            {
+              "name": "profile_ids[]",
+              "value": "REPLACE_PROFILE_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3e26c9b1fe1f406d85",
+      "name": "Post to X",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.linkedin.com/v2/ugcPosts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ author: 'urn:li:person:REPLACE', lifecycleState: 'PUBLISHED', specificContent: { 'com.linkedin.ugc.ShareContent': { shareCommentary: { text: $json.text }, shareMediaCategory: 'ARTICLE', media: [{ status: 'READY', originalUrl: $json.source }] } }, visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' } }) }}",
+        "options": {}
+      },
+      "id": "ed38e583fc294620b4",
+      "name": "Post to LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Pull source feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull source feed": {
+      "main": [
+        [
+          {
+            "node": "Keep newest item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep newest item": {
+      "main": [
+        [
+          {
+            "node": "Rewrite with LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rewrite with LLM": {
+      "main": [
+        [
+          {
+            "node": "Parse caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse caption": {
+      "main": [
+        [
+          {
+            "node": "Post to X",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}
