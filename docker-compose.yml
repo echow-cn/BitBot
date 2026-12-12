@@ -4,8 +4,6 @@
 #   ledger      项目台账大屏（商品/订单/营收/事件看板，纯标准库 Python）
 #   pc-channel  PC 通道（SSH 隧道，把 Windows 上 Chrome CDP 9222 映射到 NAS 19222）
 #
-# 微信机器人相关容器不在本文件内，属另一个项目（WeChatWxBot）。
-#
 # 用法：
 #   cp .env.example .env && vi .env
 #   docker compose up -d --build ledger
